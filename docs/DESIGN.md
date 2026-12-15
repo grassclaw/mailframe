@@ -102,7 +102,7 @@ the gate builds; `tests/` is the unit suite; `SKILL.md` is the agent skill. Pill
 - `make check`: 36 unit tests, then the example built and checked (seen passing 2026-12-15, macOS, Python 3.11).
 - One mutation run: with the background-image check removed, the two background tests fail (seen 2026-12-15).
 - `make preview`: the example at 660 px and 375 px in headless Chrome (seen 2026-12-15).
-- Continuous integration runs `make check` on Python 3.9 and 3.13 on Ubuntu. Not yet seen: the first run happens on the first push.
+- Continuous integration runs `make check` on Python 3.9 and 3.13 on Ubuntu 24.04 (seen passing on pull request 1, 2026-12-15, 36 tests each). The first run on `main` failed in setup: the newest Ubuntu image offers no Python 3.9, so the runner is pinned.
 - Not verified: any mail client other than the report in the README.
 
 ## 10. Prerequisites and decisions
