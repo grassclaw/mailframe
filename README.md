@@ -1,19 +1,39 @@
-# mailframe
+<!-- markframe:start -->
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/hero.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/hero-light.svg"/><img src="./brand/readme/hero.svg" width="100%" alt="mailframe: email that looks like the product that sent it"/></picture>
+</p>
 
 <p align="center">
-  <img src="./examples/checkin/out/images/hero.gif" width="600" alt="A mail hero: a faint grid and rings on a dark field, a dial, and a small cube that hops, shimmers and sparkles above the words IT'S BEEN A WHILE">
+  <a href="#quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/nav-quick-start.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/nav-quick-start-light.svg"/><img src="./brand/readme/nav-quick-start.svg" alt="Quick start"/></picture></a>&nbsp;
+  <a href="#why-mail-needs-its-own-tool"><picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/nav-the-rules.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/nav-the-rules-light.svg"/><img src="./brand/readme/nav-the-rules.svg" alt="The rules"/></picture></a>&nbsp;
+  <a href="#what-has-been-seen-to-work"><picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/nav-clients.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/nav-clients-light.svg"/><img src="./brand/readme/nav-clients.svg" alt="Clients"/></picture></a>&nbsp;
+  <a href="#the-spec"><picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/nav-the-spec.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/nav-the-spec-light.svg"/><img src="./brand/readme/nav-the-spec.svg" alt="The spec"/></picture></a>&nbsp;
+  <a href="./SKILL.md"><picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/nav-agent-skill.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/nav-agent-skill-light.svg"/><img src="./brand/readme/nav-agent-skill.svg" alt="Agent skill"/></picture></a>
 </p>
+
+<p align="center">
+  <a href="./SKILL.md"><picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/card-skill.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/card-skill-light.svg"/><img src="./brand/readme/card-skill.svg" width="48.8%" alt="Ask your agent for a product mail"/></picture></a>&nbsp;
+  <a href="./docs/DESIGN.md"><picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/card-design.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/card-design-light.svg"/><img src="./brand/readme/card-design.svg" width="48.8%" alt="What is proven and what is not"/></picture></a>
+</p>
+
+---
+<!-- markframe:end -->
+
+<p align="center"><img src="./examples/checkin/out/images/hero.gif" width="600" alt="A mail hero: a faint grid and rings on a dark field, a dial, and a small cube that hops, shimmers and sparkles above the words IT'S BEEN A WHILE"></p>
 
 That is the top of an email, not a web page. `mailframe` builds HTML mail that looks like the product
 that sent it, with a mark that moves, and that still arrives whole in a real inbox.
 
-<p align="center">
-  <img src="./examples/checkin/out/preview.png" width="820" alt="The example mail at desktop width and at phone width">
-</p>
+<p align="center"><img src="./examples/checkin/out/preview.png" width="820" alt="The example mail at desktop width and at phone width"></p>
 
 The mail comes from one JSON file, [`examples/checkin/mail.json`](./examples/checkin/mail.json), and `build`. The picture of it comes from `preview`.
 
-## Quick start
+<!-- markframe:block:sec-quick-start:start -->
+<a id="quick-start"></a>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/section-sec-quick-start.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/section-sec-quick-start-light.svg"/><img src="./brand/readme/section-sec-quick-start.svg" width="100%" alt="01 -- Quick start"/></picture>
+</p>
+<!-- markframe:block:sec-quick-start:end -->
 
 ```sh
 git clone https://github.com/grassclaw/mailframe && cd mailframe
@@ -32,7 +52,12 @@ Send it to yourself before you send it to anyone else.
 Fill `{{placeholders}}` per reader at build time with `build --data name=Sam --data days_left=14`, or from
 the `data` block in the spec. Build once per reader, then `eml` once per reader.
 
-## Why mail needs its own tool
+<!-- markframe:block:sec-why-mail-needs-its-own-tool:start -->
+<a id="why-mail-needs-its-own-tool"></a>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/section-sec-why-mail-needs-its-own-tool.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/section-sec-why-mail-needs-its-own-tool-light.svg"/><img src="./brand/readme/section-sec-why-mail-needs-its-own-tool.svg" width="100%" alt="02 -- Why mail needs its own tool"/></picture>
+</p>
+<!-- markframe:block:sec-why-mail-needs-its-own-tool:end -->
 
 A mail client is not a browser. These are the rules the generator keeps. `check` refuses a built mail
 that breaks the ones it can read from the output; the rest are held by the generator and its tests.
@@ -49,7 +74,12 @@ that breaks the ones it can read from the output; the rest are held by the gener
 | The hero fades to a flat colour at its foot | The live HTML under it can then sit on a plain background and the join does not show. | generator |
 | The button and the lines beside it are inline blocks | They sit side by side on a wide screen and stack on a phone with no media query. The cards are table cells and stay side by side. | generator |
 
-## How the hero stays small
+<!-- markframe:block:sec-how-the-hero-stays-small:start -->
+<a id="how-the-hero-stays-small"></a>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/section-sec-how-the-hero-stays-small.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/section-sec-how-the-hero-stays-small-light.svg"/><img src="./brand/readme/section-sec-how-the-hero-stays-small.svg" width="100%" alt="03 -- How the hero stays small"/></picture>
+</p>
+<!-- markframe:block:sec-how-the-hero-stays-small:end -->
 
 The example hero is 1200 x 472 pixels (600 x 236 points at 2x), 26 frames and a 6.9 second loop. Built on macOS with
 Impact as the headline font it is 190,562 bytes; another headline font gives a slightly different size.
@@ -60,7 +90,12 @@ Impact as the headline font it is 190,562 bytes; another headline font gives a s
 
 The mark hops twice, a band of light crosses it, two stars wink at its corner, and it rests for four seconds.
 
-## What has been seen to work
+<!-- markframe:block:sec-what-has-been-seen-to-work:start -->
+<a id="what-has-been-seen-to-work"></a>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/section-sec-what-has-been-seen-to-work.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/section-sec-what-has-been-seen-to-work-light.svg"/><img src="./brand/readme/section-sec-what-has-been-seen-to-work.svg" width="100%" alt="04 -- What has been seen to work"/></picture>
+</p>
+<!-- markframe:block:sec-what-has-been-seen-to-work:end -->
 
 | Client | State |
 |---|---|
@@ -72,7 +107,12 @@ The mark hops twice, a band of light crosses it, two stars wink at its corner, a
 
 If you test a client, open an issue or a pull request with a screenshot and this table gets a row.
 
-## The spec
+<!-- markframe:block:sec-the-spec:start -->
+<a id="the-spec"></a>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/section-sec-the-spec.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/section-sec-the-spec-light.svg"/><img src="./brand/readme/section-sec-the-spec.svg" width="100%" alt="05 -- The spec"/></picture>
+</p>
+<!-- markframe:block:sec-the-spec:end -->
 
 ```json
 {
@@ -95,22 +135,47 @@ If you test a client, open an issue or a pull request with a screenshot and this
 - `theme` overrides any colour in [`mailframe/render.py`](./mailframe/render.py). A misspelled key is an error.
 - `fonts` may name `headline` and `label` font files. Without it the first suitable system font is used, so the headline looks different from one machine to the next.
 
-## Agent skill
+<!-- markframe:block:sec-agent-skill:start -->
+<a id="agent-skill"></a>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/section-sec-agent-skill.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/section-sec-agent-skill-light.svg"/><img src="./brand/readme/section-sec-agent-skill.svg" width="100%" alt="06 -- Agent skill"/></picture>
+</p>
+<!-- markframe:block:sec-agent-skill:end -->
 
 [`SKILL.md`](./SKILL.md) is a standard agent skill. Clone this repository into your agent's skills
 directory and ask it for a product mail. The skill carries the rules above and the order of work:
 build, check, preview, send to yourself, then send.
 
-## Limits
+<!-- markframe:block:sec-limits:start -->
+<a id="limits"></a>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/section-sec-limits.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/section-sec-limits-light.svg"/><img src="./brand/readme/section-sec-limits.svg" width="100%" alt="07 -- Limits"/></picture>
+</p>
+<!-- markframe:block:sec-limits:end -->
 
 - One layout: top bar, hero, one line, up to three cards, one panel, one note, footer.
 - `mailframe` does not send mail. It writes the HTML and the `.eml`.
 - The headline is drawn with a system font unless you name one.
 - Left-to-right text only in the hero.
 
-## Development
+<!-- markframe:block:sec-development:start -->
+<a id="development"></a>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/section-sec-development.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/section-sec-development-light.svg"/><img src="./brand/readme/section-sec-development.svg" width="100%" alt="08 -- Development"/></picture>
+</p>
+<!-- markframe:block:sec-development:end -->
 
 `make check` runs the unit tests, then builds and checks the example. The design and what remains
 unproven are in [`docs/DESIGN.md`](./docs/DESIGN.md). See [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 
 MIT licensed.
+
+<!-- markframe:footer:start -->
+---
+
+<div align="center">
+
+<sub>Built with [markframe](https://github.com/grassclaw/markframe)</sub>
+
+</div>
+<!-- markframe:footer:end -->

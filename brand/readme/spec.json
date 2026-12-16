@@ -1,0 +1,217 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grassclaw/markframe/main/spec.schema.json",
+  "palette": "spectral-navy",
+  "palette_overrides": {
+    "bg": "#170f22",
+    "card": "#21172f",
+    "border": "#3b2d4f",
+    "fg": "#f3eef8",
+    "muted": "#b9aecb",
+    "cyan": "#ffb86b",
+    "teal": "#c9b3f0",
+    "blue": "#c9b3f0",
+    "violet": "#c9b3f0",
+    "amber": "#ffb86b",
+    "coral": "#ff9a7a",
+    "subcard": "#1c1329",
+    "chip": "#2a1e3b",
+    "dim": "#a294b8",
+    "border_light": "#4a3a60"
+  },
+  "hero": {
+    "eyebrow": "HTML MAIL · PYTHON · MIT",
+    "headline": [
+      "Email that looks like",
+      "the product that sent it."
+    ],
+    "subtitle": [
+      "One JSON file in. An animated hero, cards and one ask out,",
+      "checked for what mail clients drop and for colour-blind readers."
+    ],
+    "alt": "mailframe: email that looks like the product that sent it",
+    "chips": [
+      {
+        "label": "animated hero",
+        "accent": "cyan"
+      },
+      {
+        "label": "4 colour-vision checks",
+        "accent": "teal"
+      },
+      {
+        "label": "no background images",
+        "accent": "cyan"
+      }
+    ],
+    "schematic": {
+      "title": "ONE BUILD",
+      "left": {
+        "title": "SPEC",
+        "sub": "mail.json"
+      },
+      "center": {
+        "title": "MAILFRAME",
+        "sub1": "build",
+        "sub2": "check"
+      },
+      "right": {
+        "title": "MAIL",
+        "sub": "mail.eml"
+      },
+      "status": "gate: make check",
+      "status_accent": "cyan"
+    },
+    "wordmark": "mailframe",
+    "mark": {
+      "svg_file": "../mark.svg",
+      "preserve_colors": true
+    }
+  },
+  "nav": [
+    {
+      "label": "Quick start",
+      "url": "#quick-start",
+      "accent": "cyan"
+    },
+    {
+      "label": "The rules",
+      "url": "#why-mail-needs-its-own-tool",
+      "accent": "teal"
+    },
+    {
+      "label": "Clients",
+      "url": "#what-has-been-seen-to-work",
+      "accent": "cyan"
+    },
+    {
+      "label": "The spec",
+      "url": "#the-spec",
+      "accent": "teal"
+    },
+    {
+      "label": "Agent skill",
+      "url": "./SKILL.md",
+      "accent": "cyan"
+    }
+  ],
+  "cards": [
+    {
+      "slug": "skill",
+      "eyebrow": "AGENT SKILL",
+      "title": "Ask your agent for a product mail",
+      "url": "./SKILL.md",
+      "accent": "cyan",
+      "lines": [
+        "The rules and the order of work:",
+        "build, check, look, send to yourself."
+      ],
+      "footer": "SKILL.md"
+    },
+    {
+      "slug": "design",
+      "eyebrow": "DESIGN RECORD",
+      "title": "What is proven and what is not",
+      "url": "./docs/DESIGN.md",
+      "accent": "teal",
+      "lines": [
+        "The constraint, the revised assumptions,",
+        "the risks still open."
+      ],
+      "footer": "docs/DESIGN.md"
+    }
+  ],
+  "blocks": {
+    "sec-quick-start": {
+      "type": "section",
+      "variant": "monograph",
+      "level": 2,
+      "index": "01",
+      "title": "Quick start",
+      "anchor": "quick-start",
+      "accent": "cyan"
+    },
+    "sec-why-mail-needs-its-own-tool": {
+      "type": "section",
+      "variant": "monograph",
+      "level": 2,
+      "index": "02",
+      "title": "Why mail needs its own tool",
+      "anchor": "why-mail-needs-its-own-tool",
+      "accent": "teal"
+    },
+    "sec-how-the-hero-stays-small": {
+      "type": "section",
+      "variant": "monograph",
+      "level": 2,
+      "index": "03",
+      "title": "How the hero stays small",
+      "anchor": "how-the-hero-stays-small",
+      "accent": "blue"
+    },
+    "sec-what-has-been-seen-to-work": {
+      "type": "section",
+      "variant": "monograph",
+      "level": 2,
+      "index": "04",
+      "title": "What has been seen to work",
+      "anchor": "what-has-been-seen-to-work",
+      "accent": "violet"
+    },
+    "sec-the-spec": {
+      "type": "section",
+      "variant": "monograph",
+      "level": 2,
+      "index": "05",
+      "title": "The spec",
+      "anchor": "the-spec",
+      "accent": "amber"
+    },
+    "sec-agent-skill": {
+      "type": "section",
+      "variant": "monograph",
+      "level": 2,
+      "index": "06",
+      "title": "Agent skill",
+      "anchor": "agent-skill",
+      "accent": "cyan"
+    },
+    "sec-limits": {
+      "type": "section",
+      "variant": "monograph",
+      "level": 2,
+      "index": "07",
+      "title": "Limits",
+      "anchor": "limits",
+      "accent": "teal"
+    },
+    "sec-development": {
+      "type": "section",
+      "variant": "monograph",
+      "level": 2,
+      "index": "08",
+      "title": "Development",
+      "anchor": "development",
+      "accent": "blue"
+    }
+  },
+  "attribution": "footer",
+  "divider": true,
+  "light_palette": "warm-paper",
+  "light_palette_overrides": {
+    "bg": "#f6f2ee",
+    "card": "#fbf9f6",
+    "border": "#dcd6cf",
+    "fg": "#24152e",
+    "muted": "#62566e",
+    "cyan": "#8f4a08",
+    "teal": "#5a2f86",
+    "blue": "#5a2f86",
+    "violet": "#5a2f86",
+    "amber": "#8f4a08",
+    "coral": "#a63d1f",
+    "subcard": "#f1ece6",
+    "chip": "#ebe5dd",
+    "dim": "#645a70",
+    "border_light": "#e6e0d8"
+  }
+}
