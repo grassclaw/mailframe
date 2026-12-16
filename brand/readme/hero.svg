@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="238" viewBox="0 0 860 238" fill="none">
+  <defs>
+    <linearGradient id="spec" x1="0" y1="0" x2="860" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffb86b"/>
+      <stop offset="50%" stop-color="#c9b3f0"/>
+      <stop offset="100%" stop-color="#c9b3f0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="82%" cy="35%" r="50%">
+      <stop offset="0%" stop-color="#c9b3f0" stop-opacity="0.20"/>
+      <stop offset="55%" stop-color="#c9b3f0" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#170f22" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="markTile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4a3a60"/>
+      <stop offset="100%" stop-color="#1c1329"/>
+    </linearGradient>
+    <clipPath id="markTileClip">
+      <rect x="36" y="22" width="40" height="42" rx="10"/>
+    </clipPath>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#3b2d4f" fill-opacity="0.45"/>
+    </pattern>
+    <clipPath id="heroClip">
+      <rect width="860" height="238" rx="14"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#heroClip)">
+    <rect width="860" height="238" fill="#170f22"/>
+    <rect width="860" height="238" fill="url(#glow)"/>
+    <rect x="490" y="0" width="370" height="238" fill="url(#dots)"/>
+    <rect x="0" y="0" width="860" height="3" fill="url(#spec)"/>
+
+    <g clip-path="url(#markTileClip)">
+      <rect x="36" y="22" width="40" height="42" rx="10" fill="url(#markTile)"/>
+      <svg x="39" y="25" width="34" height="36" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
+        <polygon points="50,8 86.4,29 86.4,71 50,92 13.6,71 13.6,29" fill="#ffb86b"/>
+        <polygon points="50,8 86.4,29 50,50 13.6,29" fill="#ffffff" fill-opacity="0.30"/>
+        <polygon points="50,50 86.4,29 86.4,71 50,92" fill="#000000" fill-opacity="0.20"/>
+      </svg>
+    </g>
+    <rect x="36.5" y="22.5" width="39" height="41" rx="9.5" stroke="#4a3a60" stroke-opacity="0.85" stroke-width="1"/>
+    <text x="86" y="40" fill="#f3eef8" font-family="'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="700" letter-spacing="0.4">mailframe</text>
+    <text x="86" y="57" fill="#ffb86b" font-family="'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="1.4">HTML MAIL · PYTHON · MIT</text>
+    <text x="36" y="98" fill="#f3eef8" font-family="Georgia, 'Times New Roman', serif" font-size="29" font-weight="700">Email that looks like</text>
+    <text x="36" y="131" fill="#f3eef8" font-family="Georgia, 'Times New Roman', serif" font-size="29" font-weight="700">the product that sent it.</text>
+    <text x="36" y="159" fill="#b9aecb" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5">One JSON file in. An animated hero, cards and one ask out,</text>
+    <text x="36" y="178" fill="#b9aecb" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5">checked for what mail clients drop and for colour-blind readers.</text>
+
+    <g transform="translate(36, 196)">
+      <rect x="0" y="0" width="115" height="24" rx="12" fill="#2a1e3b" stroke="#3b2d4f"/>
+      <circle cx="14" cy="12" r="3.5" fill="#ffb86b"/>
+      <text x="25" y="16" fill="#f3eef8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="500">animated hero</text>
+      <rect x="125" y="0" width="157" height="24" rx="12" fill="#2a1e3b" stroke="#3b2d4f"/>
+      <circle cx="139" cy="12" r="3.5" fill="#c9b3f0"/>
+      <text x="150" y="16" fill="#f3eef8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="500">4 colour-vision checks</text>
+      <rect x="292" y="0" width="160" height="24" rx="12" fill="#2a1e3b" stroke="#3b2d4f"/>
+      <circle cx="306" cy="12" r="3.5" fill="#ffb86b"/>
+      <text x="317" y="16" fill="#f3eef8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="500">no background images</text>
+    </g>
+    <g transform="translate(528, 38)">
+      <rect x="0" y="0" width="296" height="162" rx="12" fill="#21172f" fill-opacity="0.92" stroke="#3b2d4f"/>
+      <text x="16" y="24" fill="#a294b8" font-family="'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="10" letter-spacing="1.2">ONE BUILD</text>
+      <line x1="16" y1="34" x2="280" y2="34" stroke="#3b2d4f" stroke-width="1"/>
+
+      <rect x="16" y="54" width="76" height="44" rx="8" fill="#1c1329" stroke="#4a3a60"/>
+      <text x="54" y="73" text-anchor="middle" fill="#ffb86b" font-family="'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="600">SPEC</text>
+      <text x="54" y="88" text-anchor="middle" fill="#b9aecb" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10">mail.json</text>
+
+      <line x1="92" y1="76" x2="112" y2="76" stroke="#ffb86b" stroke-width="1.5"/>
+      <polygon points="112,72 119,76 112,80" fill="#ffb86b"/>
+
+      <rect x="120" y="46" width="80" height="60" rx="8" fill="#1c1329" stroke="url(#spec)" stroke-width="1.5"/>
+      <text x="160" y="70" text-anchor="middle" fill="#f3eef8" font-family="'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">MAILFRAME</text>
+      <text x="160" y="85" text-anchor="middle" fill="#c9b3f0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10">build</text>
+      <text x="160" y="97" text-anchor="middle" fill="#c9b3f0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10">check</text>
+
+      <line x1="200" y1="76" x2="218" y2="76" stroke="#c9b3f0" stroke-width="1.5"/>
+      <polygon points="218,72 225,76 218,80" fill="#c9b3f0"/>
+
+      <rect x="226" y="54" width="54" height="44" rx="8" fill="#1c1329" stroke="#4a3a60"/>
+      <text x="253" y="73" text-anchor="middle" fill="#c9b3f0" font-family="'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="10" font-weight="600">MAIL</text>
+      <text x="253" y="88" text-anchor="middle" fill="#b9aecb" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10">mail.eml</text>
+
+      <rect x="16" y="120" width="264" height="26" rx="6" fill="#170f22" stroke="#3b2d4f"/>
+      <circle cx="30" cy="133" r="3" fill="#ffb86b"/>
+      <text x="41" y="137" fill="#b9aecb" font-family="'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="10">gate: make check</text>
+    </g>
+  </g>
+  <rect x="0.5" y="0.5" width="859" height="237" rx="14" stroke="#3b2d4f"/>
+</svg>

@@ -9,5 +9,13 @@
 5. A claim about a mail client says how it was established: seen (which client, when), documented
    (where), or not tested. The table in the README is the record; change it only with evidence.
 
+The README's header, section rules and footer are drawn by [markframe](https://github.com/grassclaw/markframe) from
+`brand/readme/spec.json`. After changing that spec or a README heading, re-render from a markframe checkout and commit the result:
+
+```sh
+python3 scripts/render.py ../mailframe/brand/readme/spec.json -o ../mailframe/brand/readme --asset-prefix ./brand/readme \
+  --update-readme ../mailframe/README.md --repo-root ../mailframe --check --clean --check-links --check-contrast
+```
+
 Report a mail client that breaks the example by opening an issue with the client, its version, the
 platform and a screenshot.

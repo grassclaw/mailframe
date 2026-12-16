@@ -1,0 +1,12 @@
+/* mailframe's own colours: the same ones the example mail is drawn with (mailframe/render.py THEME). */
+:root {
+  --background: #170f22;
+  --surface: #21172f;
+  --border: #3b2d4f;
+  --text: #f3eef8;
+  --muted: #b9aecb;
+  --accent: #ffb86b;
+  --accent-2: #c98a4b;
+  --paper: #f6f2ee;
+  --ink: #24152e;
+}
