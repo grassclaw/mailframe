@@ -181,6 +181,10 @@ unproven are in [`docs/DESIGN.md`](./docs/DESIGN.md). See [`CONTRIBUTING.md`](./
 
 The project page, with both examples shown live, is at [grassclaw.github.io/mailframe](https://grassclaw.github.io/mailframe/).
 
+Sibling tools: [markframe](https://github.com/grassclaw/markframe) frames this README, and
+[deckframe](https://github.com/grassclaw/deckframe) builds a presentation from Markdown or JSON as offline HTML,
+editable PowerPoint and PDF.
+
 MIT licensed.
 
 <!-- markframe:footer:start -->
