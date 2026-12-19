@@ -1,0 +1,59 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grassclaw/mailframe/main/mail.schema.json",
+  "preheader": "Your Hearthlog notebook is ready. Three small steps and it starts keeping itself.",
+  "topbar": {
+    "wordmark": "Hearthlog",
+    "initials": "{{initials}}"
+  },
+  "hero": {
+    "eyebrow": "Welcome",
+    "headline": "Your notebook is ready",
+    "mark": "cube",
+    "scene": "tide"
+  },
+  "line": {
+    "lead": "Hi {{name}},",
+    "text": "you opened a Hearthlog notebook on {{joined}}. Here is where to start."
+  },
+  "cards": [
+    {
+      "label": "Notebook",
+      "value": "{{notebook}}"
+    },
+    {
+      "label": "Notes so far",
+      "value": "{{notes}}"
+    },
+    {
+      "label": "Backup",
+      "value": "Not set up",
+      "tone": "warn"
+    }
+  ],
+  "panel": {
+    "heading": "Turn on the nightly backup",
+    "body": "Hearthlog can copy your notebook to a folder you choose every night. It takes one setting, and until it is on your notes live in one place only.",
+    "button": {
+      "label": "Set up the backup",
+      "href": "https://example.com/settings/backup"
+    },
+    "aside": [
+      "as {{email}}",
+      "about a minute"
+    ]
+  },
+  "note": {
+    "lead": "Not you?",
+    "text": "Reply to this email and we'll close the notebook."
+  },
+  "footer": "You're getting this because a Hearthlog notebook was opened with this address.",
+  "edge": "straight",
+  "data": {
+    "name": "Sam",
+    "initials": "SR",
+    "email": "sam@example.com",
+    "joined": "2 March",
+    "notebook": "Field notes",
+    "notes": "3"
+  }
+}

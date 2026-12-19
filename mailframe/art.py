@@ -1,4 +1,4 @@
-"""Hero art for a mail: a field with a faint grid and rings, a dial, and a mark that moves.
+"""Hero art for a mail: a lit field, a pattern drawn into it, and a mark that moves.
 
 A mail client will not run the CSS that draws this on a web page, so it is drawn once with
 Pillow and shipped as one animated GIF. Three things keep that GIF small and safe:
@@ -8,27 +8,38 @@ Pillow and shipped as one animated GIF. Three things keep that GIF small and saf
   rectangle, so the whole loop costs little more than one frame;
 * the first frame is the mark at rest, which is what a client that shows no animation displays.
 
+There are two scenes. "tide" puts the mark in the middle over lines of swell, with the words
+centred under it. "banner" puts the mark at the left over a field of dots, with the words beside it.
+
 The field fades to its flat colour over the last 70 points, so the rows of live HTML under
 the image can sit on a plain background colour and the join does not show.
 """
 import math
 import os
+import re
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 W, HERO_H = 600, 236          # points
 D, SS = 2, 2                  # device scale, supersample
 K = D * SS                    # master pixels per point
-CX, CY = 300, 86              # dial centre
+HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 BOX = 132                     # the square of the hero that the mark's frames repaint
-GRID_STEP, GRID_X0, GRID_Y0 = 44, 14, 20
+SCENES = {"tide": (300, 82), "banner": (104, 128)}    # scene -> the mark's centre, in points
 
-# Marks are polygons on a 100-unit box. "fill" is accent, light (white at alpha) or dark (black at alpha).
+# Marks are polygons on a 100-unit box. "fill" is accent, light (white at alpha), dark (black at alpha)
+# or a colour of its own as #rrggbb.
 MARKS = {
     "cube": [
         {"points": [[50, 8], [86.4, 29], [86.4, 71], [50, 92], [13.6, 71], [13.6, 29]], "fill": "accent"},
         {"points": [[50, 8], [86.4, 29], [50, 50], [13.6, 29]], "fill": "light", "alpha": 0.30},
         {"points": [[50, 50], [86.4, 29], [86.4, 71], [50, 92]], "fill": "dark", "alpha": 0.20},
+    ],
+    "kite": [
+        {"points": [[50, 6], [84, 44], [50, 94], [16, 44]], "fill": "accent"},
+        {"points": [[50, 6], [50, 44], [16, 44]], "fill": "light", "alpha": 0.32},
+        {"points": [[50, 44], [84, 44], [50, 94]], "fill": "dark", "alpha": 0.22},
+        {"points": [[50, 44], [50, 94], [16, 44]], "fill": "dark", "alpha": 0.08},
     ],
     "prism": [
         {"points": [[50, 8], [90, 84], [10, 84]], "fill": "accent"},
@@ -37,8 +48,7 @@ MARKS = {
     ],
 }
 
-HEADLINE_FONTS = ["Impact.ttf", "Anton-Regular.ttf", "BebasNeue-Regular.ttf", "DejaVuSansCondensed-Bold.ttf",
-                  "DejaVuSans-Bold.ttf", "Arial Bold.ttf", "arialbd.ttf"]
+HEADLINE_FONTS = ["Arial Bold.ttf", "arialbd.ttf", "DejaVuSans-Bold.ttf", "Helvetica.ttc"]
 LABEL_FONTS = ["Arial Bold.ttf", "arialbd.ttf", "DejaVuSans-Bold.ttf", "Helvetica.ttc"]
 FONT_DIRS = ["/System/Library/Fonts/Supplemental", "/System/Library/Fonts", "/Library/Fonts",
              os.path.expanduser("~/Library/Fonts"), "/usr/share/fonts", "/usr/local/share/fonts",
@@ -48,9 +58,12 @@ FONT_DIRS = ["/System/Library/Fonts/Supplemental", "/System/Library/Fonts", "/Li
 def rgb(value):
     """'#rrggbb' -> (r, g, b)."""
     v = value.lstrip("#")
-    if len(v) != 6:
-        raise ValueError("colour must be #rrggbb, got %r" % value)
-    return tuple(int(v[i:i + 2], 16) for i in (0, 2, 4))
+    try:
+        if len(v) != 6:
+            raise ValueError
+        return tuple(int(v[i:i + 2], 16) for i in (0, 2, 4))
+    except ValueError:
+        raise ValueError("colour must be #rrggbb, got %r" % value) from None
 
 
 def find_font(names, explicit=None):
@@ -87,28 +100,38 @@ def _glow(h, cx, cy, r, colour, alpha):
     return g.filter(ImageFilter.GaussianBlur(r * K * 0.45))
 
 
-def _grid(im, h, colour, alpha):
-    g = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(g)
-    col = colour + (int(255 * alpha),)
-    x = GRID_X0
-    while x < W:
-        d.rectangle([x * K, 0, x * K + K - 1, h * K], fill=col)
-        x += GRID_STEP
-    y = GRID_Y0
-    while y < h:
-        d.rectangle([0, y * K, W * K, y * K + K - 1], fill=col)
-        y += GRID_STEP
-    return Image.alpha_composite(im, g)
+def mark_centre(scene):
+    """Where the mark sits in a scene, in points."""
+    if scene not in SCENES:
+        raise ValueError("unknown scene %r (scenes: %s)" % (scene, ", ".join(sorted(SCENES))))
+    return SCENES[scene]
 
 
-def _ring(d, r, rgba, width=1.0, start=None, end=None):
-    box = [(CX - r) * K, (CY - r) * K, (CX + r) * K, (CY + r) * K]
-    wpx = max(1, int(round(width * K)))
-    if start is None:
-        d.ellipse(box, outline=rgba, width=wpx)
-    else:
-        d.arc(box, start, end, fill=rgba, width=wpx)
+def _swell(h, colours):
+    """Lines of swell across the lower field: each a sine, longer and taller toward the foot."""
+    layer = _layer(h)
+    d = ImageDraw.Draw(layer)
+    for i in range(8):
+        y0, amp, length, phase = 100 + i * 19, 5 + i * 1.3, 170 + i * 22, i * 1.1
+        pts = [(x * K, (y0 + amp * math.sin(2 * math.pi * x / length + phase)) * K) for x in range(-4, W + 5, 2)]
+        d.line(pts, fill=colours[i % 2] + (int(255 * (0.16 + 0.025 * i)),), width=K, joint="curve")
+    return layer
+
+
+def _dots(h, colour, away_from):
+    """A field of dots, strongest in the corners far from the words and gone around the mark."""
+    layer = _layer(h)
+    d = ImageDraw.Draw(layer)
+    mx, my = away_from
+    for gy in range(10, int(h), 16):
+        for gx in range(10, W, 16):
+            toward_right = (gx / float(W)) ** 1.4
+            off_centre = abs(gy - h / 2.0) / (h / 2.0)
+            near_mark = min(1.0, math.hypot(gx - mx, gy - my) / 96.0)
+            a = (0.05 + 0.42 * toward_right * off_centre) * near_mark
+            r = 1.15 * K
+            d.ellipse([gx * K - r, gy * K - r, gx * K + r, gy * K + r], fill=colour + (int(255 * a),))
+    return layer
 
 
 def _tracked(text, font, tracking_pt, colour):
@@ -125,68 +148,67 @@ def _tracked(text, font, tracking_pt, colour):
     return im
 
 
-def hero_background(theme, eyebrow, headline, fonts=None):
-    """The still part of the hero at master scale: field, lights, grid, rings, dial, eyebrow, headline."""
+def _headline(im, theme, text, path, size, max_width, place):
+    """Set the headline, shrinking it until it fits max_width points. place(layer, size) -> its top-left."""
+    while True:
+        hl = _tracked(text, _font(path, size), -size * 0.012, rgb(theme["headline"]))
+        if hl.width <= max_width * K or size <= 16:
+            break
+        size -= 2
+    pos = place(hl, size)
+    halo = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    tint = Image.new("RGBA", hl.size, rgb(theme["glow_dial"]) + (0,))
+    tint.putalpha(hl.getchannel("A").point(lambda a: int(a * 0.5)))
+    halo.alpha_composite(tint, pos)
+    im = Image.alpha_composite(im, halo.filter(ImageFilter.GaussianBlur(9 * K)))
+    im.alpha_composite(hl, pos)
+    return im
+
+
+def hero_background(theme, eyebrow, headline, fonts=None, scene="tide"):
+    """The still part of the hero at master scale: field, lights, the scene's pattern, eyebrow, headline."""
     fonts = fonts or {}
-    field, ring, accent = rgb(theme["field"]), rgb(theme["ring"]), rgb(theme["accent"])
+    cx, cy = mark_centre(scene)
+    field, ring, grid, accent = rgb(theme["field"]), rgb(theme["ring"]), rgb(theme["grid"]), rgb(theme["accent"])
     im = Image.new("RGBA", (W * K, HERO_H * K), field + (255,))
-    im = Image.alpha_composite(im, _glow(HERO_H, 510, 96, 180, rgb(theme["glow_side"]), 0.15))
-    im = Image.alpha_composite(im, _glow(HERO_H, CX, CY, 125, rgb(theme["glow_dial"]), 0.28))
-    im = _grid(im, HERO_H, rgb(theme["grid"]), 0.16)
-    rings = _layer(HERO_H)
-    d = ImageDraw.Draw(rings)
-    r = 106
-    while r < 520:
-        fade = max(0.0, 1 - (r - 106) / 400.0)
-        d.ellipse([(CX - r) * K, (CY - r) * K, (CX + r) * K, (CY + r) * K], outline=ring + (int(255 * 0.13 * fade),), width=K)
-        r += 38
-    im = Image.alpha_composite(im, rings)
+    if scene == "tide":
+        im = Image.alpha_composite(im, _glow(HERO_H, 500, 60, 190, rgb(theme["glow_side"]), 0.16))
+        im = Image.alpha_composite(im, _glow(HERO_H, cx, cy, 120, rgb(theme["glow_dial"]), 0.30))
+        im = Image.alpha_composite(im, _swell(HERO_H, (grid, ring)))
+    else:
+        im = Image.alpha_composite(im, _glow(HERO_H, 470, 20, 230, rgb(theme["glow_side"]), 0.20))
+        im = Image.alpha_composite(im, _glow(HERO_H, cx, cy, 110, rgb(theme["glow_dial"]), 0.34))
+        im = Image.alpha_composite(im, _dots(HERO_H, ring, (cx, cy)))
     # Fade to the flat field colour so the HTML rows below need no background image.
     h = HERO_H * K
     col = Image.new("L", (1, h))
     col.putdata([255 if y < h - 70 * K else int(255 * (h - y) / (70 * K)) for y in range(h)])
     im = Image.composite(im, Image.new("RGBA", im.size, field + (255,)), col.resize(im.size))
-    # The dial: orbits, an accent orbit, the track, and two short arcs at its lower left.
-    dial = _layer(HERO_H)
-    d = ImageDraw.Draw(dial)
-    _ring(d, 74, ring + (int(255 * 0.22),))
-    _ring(d, 66, ring + (int(255 * 0.16),), width=5)
-    _ring(d, 60, accent + (int(255 * 0.30),))
-    _ring(d, 49, ring + (int(255 * 0.13),))
-    _ring(d, 38, ring + (int(255 * 0.11),))
-    arcs = _layer(HERO_H)
-    da = ImageDraw.Draw(arcs)
-    _ring(da, 66, accent + (int(255 * 0.75),), width=1.6, start=128, end=188)
-    _ring(da, 56, accent + (int(255 * 0.35),), width=1.0, start=134, end=190)
-    dial = Image.alpha_composite(dial, arcs.filter(ImageFilter.GaussianBlur(3 * K)))
-    dial = Image.alpha_composite(dial, arcs)
-    marker = _layer(HERO_H)
-    mx, my = CX - 74 - 18, CY + 5
-    ImageDraw.Draw(marker).ellipse([(mx - 4) * K, (my - 4) * K, (mx + 4) * K, (my + 4) * K], outline=accent + (255,), width=K)
-    dial = Image.alpha_composite(dial, marker.filter(ImageFilter.GaussianBlur(2.5 * K)))
-    im = Image.alpha_composite(im, Image.alpha_composite(dial, marker))
-    # Eyebrow: small, heavy, widely tracked, in the accent.
-    if eyebrow:
-        label = _font(find_font(LABEL_FONTS, fonts.get("label")), 10.5)
-        eb = _tracked(eyebrow.upper(), label, 10.5 * 0.32, accent)
-        im.alpha_composite(eb, (int(CX * K - eb.width / 2 + 10.5 * 0.16 * K), 169 * K))
-    # Headline: condensed, tracked, stretched a little, with a soft halo. Shrinks until it fits.
-    if headline:
-        path = find_font(HEADLINE_FONTS, fonts.get("headline"))
-        size = 40
-        while True:
-            hl = _tracked(headline.upper(), _font(path, size), size * 0.115, rgb(theme["headline"]))
-            hl = hl.resize((int(hl.width * 1.12), hl.height), Image.LANCZOS)
-            if hl.width <= 548 * K or size <= 18:
-                break
-            size -= 2
-        pos = (int(CX * K - hl.width / 2 + size * 0.06 * K), int((185 + (40 - size) * 0.6) * K))
-        halo = Image.new("RGBA", im.size, (0, 0, 0, 0))
-        tint = Image.new("RGBA", hl.size, rgb(theme["glow_dial"]) + (0,))
-        tint.putalpha(hl.getchannel("A").point(lambda a: int(a * 0.5)))
-        halo.alpha_composite(tint, pos)
-        im = Image.alpha_composite(im, halo.filter(ImageFilter.GaussianBlur(9 * K)))
-        im.alpha_composite(hl, pos)
+    # A soft disc of the accent under the mark, so the mark has a ground to sit on.
+    disc = _layer(HERO_H)
+    ImageDraw.Draw(disc).ellipse([(cx - 50) * K, (cy - 50) * K, (cx + 50) * K, (cy + 50) * K], fill=accent + (int(255 * 0.09),))
+    im = Image.alpha_composite(im, disc.filter(ImageFilter.GaussianBlur(2 * K)))
+    label = _font(find_font(LABEL_FONTS, fonts.get("label")), 10.5)
+    path = find_font(HEADLINE_FONTS, fonts.get("headline"))
+    if scene == "tide":
+        # Words centred under the mark.
+        if eyebrow:
+            eb = _tracked(eyebrow.upper(), label, 10.5 * 0.30, accent)
+            im.alpha_composite(eb, (int(cx * K - eb.width / 2 + 10.5 * 0.15 * K), 158 * K))
+        if headline:
+            im = _headline(im, theme, headline, path, 34, 540,
+                           lambda hl, size: (int(cx * K - hl.width / 2), int((176 + (34 - size) * 0.55) * K)))
+    else:
+        # A short rule, then the words set left beside the mark.
+        left = cx + 84
+        rule = _layer(HERO_H)
+        ImageDraw.Draw(rule).rectangle([left * K, 100 * K, left * K + int(1.5 * K), 158 * K], fill=accent + (int(255 * 0.65),))
+        im = Image.alpha_composite(im, rule)
+        if eyebrow:
+            im.alpha_composite(_tracked(eyebrow.upper(), label, 10.5 * 0.30, accent), ((left + 12) * K, 98 * K))
+        if headline:
+            im = _headline(im, theme, headline, path, 34, W - left - 12 - 24,
+                           lambda hl, size: ((left + 12) * K, int((117 + (34 - size) * 0.5) * K)))
     return im
 
 
@@ -210,6 +232,8 @@ def mark_layer(shapes, accent, size, unit, dy=0.0, shimmer=None, s1=0.0, s2=0.0,
         kind = shape.get("fill", "accent")
         if kind == "accent":
             return accent + (255,)
+        if kind.startswith("#"):
+            return rgb(kind) + (int(255 * float(shape.get("alpha", 1.0))),)
         base = (255, 255, 255) if kind == "light" else (0, 0, 0)
         return base + (int(255 * float(shape.get("alpha", 0.2))),)
 
@@ -257,6 +281,13 @@ def resolve_mark(mark):
         return MARKS[mark]
     if not mark or not all("points" in s and len(s["points"]) >= 3 for s in mark):
         raise ValueError("a custom mark is a list of shapes, each with at least three points")
+    for shape in mark:
+        fill = shape.get("fill", "accent")
+        if fill not in ("accent", "light", "dark") and not (isinstance(fill, str) and HEX.match(fill)):
+            raise ValueError("a shape's fill is accent, light, dark or a colour like #1a2b3c, got %r" % (fill,))
+        alpha = shape.get("alpha", 1)
+        if isinstance(alpha, bool) or not isinstance(alpha, (int, float)) or not 0 <= alpha <= 1:
+            raise ValueError("a shape's alpha is a number from 0 to 1, got %r" % (alpha,))
     return mark
 
 
@@ -277,12 +308,13 @@ def timeline():
     return frames
 
 
-def hero_gif(theme, eyebrow, headline, mark, path, fonts=None, colors=256):
+def hero_gif(theme, eyebrow, headline, mark, path, fonts=None, colors=256, scene="tide"):
     """Write the animated hero. Returns {"bytes", "frames", "ms", "width", "height"}."""
     shapes, accent = resolve_mark(mark), rgb(theme["accent"])
-    bg = hero_background(theme, eyebrow, headline, fonts)
+    bg = hero_background(theme, eyebrow, headline, fonts, scene)
+    cx, cy = mark_centre(scene)
     side = int(BOX * K)
-    bx, by = int((CX - BOX / 2) * K), int((CY - BOX / 2) * K)
+    bx, by = int((cx - BOX / 2) * K), int((cy - BOX / 2) * K)
     patch = bg.crop((bx, by, bx + side, by + side))
     base = bg.convert("RGB").resize((W * D, HERO_H * D), Image.LANCZOS)
     unit = side * 0.0048

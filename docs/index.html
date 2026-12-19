@@ -7,7 +7,7 @@
 <meta name="description" content="mailframe builds HTML mail with an animated hero from one JSON file, and checks it for what mail clients drop and for colour-blind readers.">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <style>
-  /* The colours are the ones the first example mail is drawn with (brand/tokens.css and the theme in mailframe/render.py). */
+  /* mailframe's own colours (brand/tokens.css), which are also the default theme in mailframe/render.py. */
   :root {
     --background: #170f22; --surface: #21172f; --border: #3b2d4f; --text: #f3eef8; --muted: #b9aecb;
     --accent: #ffb86b; --accent-2: #c98a4b; --paper: #f6f2ee; --ink: #24152e; --ink-muted: #62566e; --rule: #dcd6cf;
@@ -119,14 +119,15 @@
 
   <div class="stage">
     <nav class="tabs" aria-label="Example mail">
-      <a href="examples/checkin/index.html" data-example="checkin" aria-current="true">Account check-in</a>
+      <a href="examples/welcome/index.html" data-example="welcome" aria-current="true">Welcome</a>
+      <a href="examples/release/index.html" data-example="release">Release note</a>
       <a href="examples/export/index.html" data-example="export">Export finished</a>
     </nav>
     <div class="frames">
-      <div class="frame desk"><iframe id="desk" src="examples/checkin/index.html" title="The example mail on a wide screen" loading="lazy"></iframe></div>
-      <div class="frame phone"><iframe id="phone" src="examples/checkin/index.html" title="The example mail at phone width" loading="lazy"></iframe></div>
+      <div class="frame desk"><iframe id="desk" src="examples/welcome/index.html" title="The example mail on a wide screen" loading="lazy"></iframe></div>
+      <div class="frame phone"><iframe id="phone" src="examples/welcome/index.html" title="The example mail at phone width" loading="lazy"></iframe></div>
     </div>
-    <p class="caption">These are the mails themselves, not pictures of them: the files <code>build</code> wrote, shown on a wide screen and at phone width. Both come from the same code and differ only in their JSON. A browser is not a mail client, so see the table below for where this kind of mail has been read.</p>
+    <p class="caption">These are the mails themselves, not pictures of them: the files <code>build</code> wrote, shown on a wide screen and at phone width. All three come from the same code and differ only in their JSON: the colours, the mark, the hero's scene and the edge under the cards. The products are made up. A browser is not a mail client, so see the table below for where this kind of mail has been read.</p>
   </div>
 </div>
 
@@ -137,10 +138,10 @@
 <pre>git clone https://github.com/grassclaw/mailframe &amp;&amp; cd mailframe
 python3 -m pip install "pillow&gt;=10.1"
 
-python3 -m mailframe build   examples/checkin/mail.json --out out   <span class="c"># draw the hero, write out/index.html</span>
-python3 -m mailframe check   examples/checkin/mail.json --out out   <span class="c"># contrast, size, images, structure</span>
+python3 -m mailframe build   examples/welcome/mail.json --out out   <span class="c"># draw the hero, write out/index.html</span>
+python3 -m mailframe check   examples/welcome/mail.json --out out   <span class="c"># contrast, size, images, structure</span>
 python3 -m mailframe preview --out out                              <span class="c"># out/preview.png</span>
-python3 -m mailframe eml     --out out --from "Northlight &lt;hello@example.com&gt;" --to you@example.com --subject "It's been a while"</pre>
+python3 -m mailframe eml     --out out --from "Hearthlog &lt;hello@example.com&gt;" --to you@example.com --subject "Your notebook is ready"</pre>
     <p class="intro" style="margin:20px 0 0">mailframe does not send mail. <code>eml</code> packs the HTML, the same words as plain text and the images into one file for the sender you already use. Send it to yourself first.</p>
   </div>
 </section>
@@ -172,7 +173,7 @@ python3 -m mailframe eml     --out out --from "Northlight &lt;hello@example.com&
         <tr><td>Chrome</td><td>Seen at 660 px and 375 px. This is what <code>preview</code> renders.</td></tr>
         <tr><td>Apple Mail, Outlook, Yahoo, others</td><td>Not tested.</td></tr>
         <tr><td>Dark mode recolouring</td><td>Not tested in any client.</td></tr>
-        <tr><td>A client with no CSS gradients</td><td>Not tested. By design the cards sit on the flat field colour with a straight edge into the paper.</td></tr>
+        <tr><td>A client with no CSS gradients</td><td>Not tested. By design the cards sit wholly on the flat field colour.</td></tr>
       </tbody>
     </table>
     </div>

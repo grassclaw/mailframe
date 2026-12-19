@@ -1,0 +1,160 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grassclaw/mailframe/main/mail.schema.json",
+  "preheader": "Paperkite {{version}} is out: faster sync and a dry-run flag.",
+  "topbar": {
+    "wordmark": "Paperkite",
+    "initials": "{{initials}}"
+  },
+  "hero": {
+    "eyebrow": "Release {{version}}",
+    "headline": "Sync, twice as fast",
+    "mark": [
+      {
+        "points": [
+          [
+            50,
+            6
+          ],
+          [
+            84,
+            44
+          ],
+          [
+            50,
+            94
+          ],
+          [
+            16,
+            44
+          ]
+        ],
+        "fill": "#9db4ff"
+      },
+      {
+        "points": [
+          [
+            50,
+            6
+          ],
+          [
+            50,
+            44
+          ],
+          [
+            16,
+            44
+          ]
+        ],
+        "fill": "#c9d6ff"
+      },
+      {
+        "points": [
+          [
+            50,
+            44
+          ],
+          [
+            84,
+            44
+          ],
+          [
+            50,
+            94
+          ]
+        ],
+        "fill": "#5a6fe0"
+      },
+      {
+        "points": [
+          [
+            50,
+            44
+          ],
+          [
+            50,
+            94
+          ],
+          [
+            16,
+            44
+          ]
+        ],
+        "fill": "#7d93f2"
+      }
+    ],
+    "scene": "banner"
+  },
+  "line": {
+    "lead": "Hi {{name}},",
+    "text": "Paperkite {{version}} shipped on {{released}}."
+  },
+  "cards": [
+    {
+      "label": "Version",
+      "value": "{{version}}"
+    },
+    {
+      "label": "Released",
+      "value": "{{released}}"
+    },
+    {
+      "label": "Breaking changes",
+      "value": "None",
+      "tone": "ok"
+    }
+  ],
+  "panel": {
+    "heading": "Upgrade when you are ready",
+    "body": "Sync now sends only the blocks that changed, and the new --dry-run flag prints what a sync would do without doing it. Your settings carry over.",
+    "button": {
+      "label": "Read the release notes",
+      "href": "https://example.com/releases/{{version}}"
+    },
+    "aside": [
+      "paperkite upgrade",
+      "one command"
+    ]
+  },
+  "note": {
+    "lead": "Staying on {{previous}}?",
+    "text": "It keeps getting fixes until {{supported_until}}."
+  },
+  "footer": "You're getting this because you asked for Paperkite release notes.",
+  "theme": {
+    "outer": "#e6e8f3",
+    "field": "#111127",
+    "bar": "#0c0c1d",
+    "bar_rule": "#2c2c55",
+    "card": "#1a1a38",
+    "card_rule": "#2c2c55",
+    "on_field": "#f1f2fb",
+    "on_field_muted": "#b3b6d6",
+    "label": "#a3a7cb",
+    "headline": "#f1f2fb",
+    "grid": "#3a3f8f",
+    "ring": "#7d86d8",
+    "glow_dial": "#2f3bb0",
+    "glow_side": "#5a2f9a",
+    "accent": "#9db4ff",
+    "edge": "#5a6fe0",
+    "warn": "#ffc978",
+    "ok": "#6fd6a0",
+    "paper": "#f5f6fb",
+    "panel": "#ffffff",
+    "panel_rule": "#d9dcec",
+    "ink": "#14142b",
+    "ink_muted": "#585a75",
+    "button": "#232c9c",
+    "button_text": "#ffffff",
+    "foot_text": "#a3a7cb"
+  },
+  "data": {
+    "name": "Robin",
+    "initials": "RK",
+    "version": "2.4",
+    "released": "3 March",
+    "previous": "2.3",
+    "supported_until": "1 September"
+  },
+  "edge": "straight"
+}

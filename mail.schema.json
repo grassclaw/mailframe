@@ -48,6 +48,7 @@
               "type": "string",
               "enum": [
                 "cube",
+                "kite",
                 "prism"
               ]
             },
@@ -59,6 +60,11 @@
               }
             }
           ]
+        },
+        "scene": {
+          "$ref": "#/$defs/scene",
+          "default": "tide",
+          "description": "How the hero is laid out: tide puts the mark in the middle over lines of swell with the words under it; banner puts the mark at the left over a field of dots with the words beside it."
         }
       }
     },
@@ -133,6 +139,11 @@
     "footer": {
       "type": "string",
       "description": "Why the reader got this mail."
+    },
+    "edge": {
+      "$ref": "#/$defs/edge",
+      "default": "straight",
+      "description": "The line under the cards where the field meets the paper."
     },
     "theme": {
       "type": "object",
@@ -321,21 +332,31 @@
         },
         "fill": {
           "type": "string",
-          "enum": [
-            "accent",
-            "light",
-            "dark"
-          ],
-          "default": "accent"
+          "pattern": "^(accent|light|dark|#[0-9a-fA-F]{6})$",
+          "default": "accent",
+          "description": "accent is the theme's accent; light and dark are white and black at alpha; #rrggbb is a colour of the shape's own."
         },
         "alpha": {
           "type": "number",
           "minimum": 0,
           "maximum": 1,
-          "default": 0.2,
-          "description": "How strong a light or dark fill is. Not used when fill is accent."
+          "description": "How strong the fill is. Light and dark default to 0.2, a colour of its own to 1. Not used when fill is accent."
         }
       }
+    },
+    "scene": {
+      "type": "string",
+      "enum": [
+        "tide",
+        "banner"
+      ]
+    },
+    "edge": {
+      "type": "string",
+      "enum": [
+        "straight",
+        "arc"
+      ]
     }
   }
 }

@@ -13,9 +13,10 @@ plain personal mail.
 1. **Find the product's real look first.** Read its stylesheet, tokens or site. Take the field colour,
    the accent, the paper colour, the text colours and the mark from there. Do not invent a brand, and
    do not copy another product's logo.
-2. **Write the spec.** Copy `examples/checkin/mail.json`; `mail.schema.json` lists every key it may
+2. **Write the spec.** Copy `examples/welcome/mail.json`; `mail.schema.json` lists every key it may
    hold. One mail has one ask: one panel, one button.
    Cards hold facts the reader can check (a date, a count, a deadline), three at most.
+   Pick the hero's `scene` (`tide` or `banner`) and the `edge` under the cards (`straight` or `arc`) to suit the product.
 3. **Build.** `python3 -m mailframe build spec.json --out out`
 4. **Check.** `python3 -m mailframe check spec.json --out out`. A failed check is fixed, not explained away.
 5. **Look.** `python3 -m mailframe preview --out out`, then open `out/index.html` in a browser for the
@@ -46,7 +47,7 @@ plain personal mail.
 
 | What you see | Cause | Fix |
 |---|---|---|
-| A grid or texture is missing in the inbox | It was a background image | Draw it into the hero image |
+| A pattern or texture is missing in the inbox | It was a background image | Draw it into the hero image |
 | The mail is wider than the phone | A `nowrap` run is wider than the screen | Let it wrap, or make the pieces inline blocks |
 | The headline is small | It is too long and was shrunk to fit | Cut words |
 | The headline looks different on another machine | A different system font was found | Name a font file under `fonts.headline` |
