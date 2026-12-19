@@ -383,5 +383,30 @@ class Schema(unittest.TestCase):
         self.assertEqual(faults(s, self.schema, self.schema), [])
 
 
+class Site(unittest.TestCase):
+    def test_the_project_page_carries_the_committed_examples(self):
+        # docs/ is what the project page serves; `make site` copies the built examples into it.
+        # This compares committed copies with committed examples. The gate's `site-fresh` step
+        # compares the HTML with a fresh build.
+        root = os.path.join(HERE, "..")
+        docs = os.path.join(root, "docs")
+        names = sorted(n for n in os.listdir(os.path.join(docs, "examples"))
+                       if os.path.isdir(os.path.join(docs, "examples", n)))
+        self.assertEqual(names, ["checkin", "export"])
+        with open(os.path.join(docs, "index.html"), encoding="utf-8") as f:
+            page = f.read()
+        for name in names:
+            for part in ("index.html", os.path.join("images", "hero.gif"), os.path.join("images", "mark.png")):
+                with open(os.path.join(docs, "examples", name, part), "rb") as f:
+                    shown = f.read()
+                with open(os.path.join(EXAMPLES, name, "out", part), "rb") as f:
+                    self.assertEqual(shown, f.read(), "%s/%s is stale: run make site" % (name, part))
+            self.assertIn('href="examples/%s/index.html" data-example="%s"' % (name, name), page)
+        with open(os.path.join(docs, "mark.svg"), "rb") as f:
+            shown = f.read()
+        with open(os.path.join(root, "brand", "mark.svg"), "rb") as f:
+            self.assertEqual(shown, f.read(), "docs/mark.svg is stale: run make site")
+
+
 if __name__ == "__main__":
     unittest.main()

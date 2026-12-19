@@ -105,7 +105,7 @@ The mark hops twice, a band of light crosses it, two stars wink at its corner, a
 | Client | State |
 |---|---|
 | Gmail | Reported. A mail of this same construction, with a 186 KB animated hero embedded in the message, arrived and animated in a Gmail inbox, by its reader's account, December 2026. |
-| Chrome at 660 px and 375 px | Seen. This is what `preview` renders, and what the picture above shows. |
+| Chrome at 660 px and 375 px | Seen. This is what `preview` renders, and what the two pictures at the top show. |
 | Apple Mail, Outlook, Yahoo, others | Not tested. |
 | Dark mode recolouring in any client | Not tested. |
 | A client with no CSS gradients | Not tested. By design the cards sit on the flat field colour with a straight edge into the paper. |
@@ -175,8 +175,11 @@ build, check, preview, send to yourself, then send.
 </p>
 <!-- markframe:block:sec-development:end -->
 
-`make check` runs the unit tests, then builds and checks the two examples. The design and what remains
+`make check` runs the unit tests, builds and checks the two examples, and compares the project page's
+copies of the mail HTML with that build. The design and what remains
 unproven are in [`docs/DESIGN.md`](./docs/DESIGN.md). See [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+
+The project page, with both examples shown live, is at [grassclaw.github.io/mailframe](https://grassclaw.github.io/mailframe/).
 
 MIT licensed.
 
