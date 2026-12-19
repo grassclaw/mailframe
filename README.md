@@ -28,6 +28,11 @@ that sent it, with a mark that moves, and that still arrives whole in a real inb
 
 The mail comes from one JSON file, [`examples/checkin/mail.json`](./examples/checkin/mail.json), and `build`. The picture of it comes from `preview`.
 
+A second spec, [`examples/export/mail.json`](./examples/export/mail.json), gives the same layout to another product: its own
+colours, the `prism` mark and a card in the `ok` tone.
+
+<p align="center"><img src="./examples/export/out/preview.png" width="820" alt="A second example mail at desktop width and at phone width: a dark teal field, a green prism mark and the headline YOUR FILES ARE READY"></p>
+
 <!-- markframe:block:sec-quick-start:start -->
 <a id="quick-start"></a>
 <p align="center">
@@ -170,7 +175,7 @@ build, check, preview, send to yourself, then send.
 </p>
 <!-- markframe:block:sec-development:end -->
 
-`make check` runs the unit tests, then builds and checks the example. The design and what remains
+`make check` runs the unit tests, then builds and checks the two examples. The design and what remains
 unproven are in [`docs/DESIGN.md`](./docs/DESIGN.md). See [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 
 MIT licensed.
