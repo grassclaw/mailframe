@@ -129,6 +129,11 @@ If you test a client, open an issue or a pull request with a screenshot and this
 }
 ```
 
+[`mail.schema.json`](./mail.schema.json) describes every key. [`examples/checkin/mail.json`](./examples/checkin/mail.json) names it under
+`"$schema"`, which is how an editor that reads JSON Schema finds it. The schema refuses any key it does not know.
+`build` is looser: it refuses an unknown theme key, a colour that is not `#rrggbb`, a fourth card, an unknown tone,
+an unknown mark and a button link that is not http, https or mailto, and ignores other keys it does not read.
+
 - `mark` is a preset (`cube`, `prism`) or your own list of polygons on a 100-unit box. Use your project's own mark.
 - `cards` takes up to three. `tone` is `neutral`, `warn` or `ok`.
 - `panel.button.href` starts with `https://`, `http://` or `mailto:`.
