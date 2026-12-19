@@ -77,8 +77,9 @@ out/ ──► preview (headless Chrome or Chromium) ──► out/preview.png
 ## 6. Repositories
 
 One repository. `mailframe/` is the package; `mail.schema.json` describes the spec, and a test holds
-it to the renderer's own theme keys, tones and marks; `examples/checkin/` is the fixture the README shows and
-the gate builds; `tests/` is the unit suite; `SKILL.md` is the agent skill. Pillow is the only dependency.
+it to the renderer's own theme keys, tones and marks; `examples/checkin/` is the
+fixture the README shows first and the tests build, `examples/export/` is a second spec with its own
+theme and mark, and the gate builds both; `tests/` is the unit suite; `SKILL.md` is the agent skill. Pillow is the only dependency.
 
 ## 7. Build roadmap
 
