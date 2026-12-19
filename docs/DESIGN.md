@@ -79,7 +79,8 @@ out/ ──► preview (headless Chrome or Chromium) ──► out/preview.png
 One repository. `mailframe/` is the package; `mail.schema.json` describes the spec, and a test holds
 it to the renderer's own theme keys, tones and marks; `examples/checkin/` is the
 fixture the README shows first and the tests build, `examples/export/` is a second spec with its own
-theme and mark, and the gate builds both; `tests/` is the unit suite; `SKILL.md` is the agent skill. Pillow is the only dependency.
+theme and mark, and the gate builds both; `tests/` is the unit suite; `docs/index.html` is the project page, which
+shows the built examples copied in by `make site`; `SKILL.md` is the agent skill. Pillow is the only dependency.
 
 ## 7. Build roadmap
 
@@ -106,6 +107,8 @@ theme and mark, and the gate builds both; `tests/` is the unit suite; `SKILL.md`
 - `make preview`: the example at 660 px and 375 px in headless Chrome (seen 2026-12-15).
 - Continuous integration runs `make check` on Python 3.9 and 3.13 on Ubuntu 24.04 (seen passing on pull request 1, 2026-12-15, 36 tests each). The first run on `main` failed in setup: the newest Ubuntu image offers no Python 3.9, so the runner is pinned.
 - `make check` after the spec schema was added: 43 unit tests (seen passing 2026-12-19, macOS, Python 3.11).
+- `make check` with the second example and the project page: 44 unit tests, both examples built and checked,
+  the page's copies of the mail HTML equal to the build (seen passing 2026-12-19, macOS, Python 3.11).
 - Not verified: any mail client other than the report in the README.
 
 ## 10. Prerequisites and decisions
