@@ -1,0 +1,19 @@
+Sync, twice as fast
+
+Hi Robin, Paperkite 2.4 shipped on 3 March.
+
+Version: 2.4
+
+Released: 3 March
+
+Breaking changes: None
+
+Upgrade when you are ready
+
+Sync now sends only the blocks that changed, and the new --dry-run flag prints what a sync would do without doing it. Your settings carry over.
+
+Read the release notes: https://example.com/releases/2.4
+
+Staying on 2.3? It keeps getting fixes until 1 September.
+
+You're getting this because you asked for Paperkite release notes.

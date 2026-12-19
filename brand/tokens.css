@@ -1,4 +1,4 @@
-/* mailframe's own colours: the same ones the example mail is drawn with (mailframe/render.py THEME). */
+/* mailframe's own colours: the default theme in mailframe/render.py THEME. */
 :root {
   --background: #170f22;
   --surface: #21172f;

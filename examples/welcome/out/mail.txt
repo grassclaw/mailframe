@@ -1,0 +1,19 @@
+Your notebook is ready
+
+Hi Sam, you opened a Hearthlog notebook on 2 March. Here is where to start.
+
+Notebook: Field notes
+
+Notes so far: 3
+
+Backup: Not set up
+
+Turn on the nightly backup
+
+Hearthlog can copy your notebook to a folder you choose every night. It takes one setting, and until it is on your notes live in one place only.
+
+Set up the backup: https://example.com/settings/backup
+
+Not you? Reply to this email and we'll close the notebook.
+
+You're getting this because a Hearthlog notebook was opened with this address.

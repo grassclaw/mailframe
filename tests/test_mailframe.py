@@ -12,12 +12,32 @@ from mailframe import art, check, eml, render
 from mailframe.__main__ import build
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SPEC = os.path.join(HERE, "..", "examples", "checkin", "mail.json")
+SPEC = os.path.join(HERE, "..", "examples", "welcome", "mail.json")
+BANNER_SPEC = os.path.join(HERE, "..", "examples", "release", "mail.json")
 
 
-def spec():
-    with open(SPEC, encoding="utf-8") as f:
+def spec(path=SPEC):
+    with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+
+def mark_square(scene):
+    """The square of the hero that the mark's frames repaint, in image pixels."""
+    cx, cy = art.mark_centre(scene)
+    half = art.BOX // 2
+    return ((cx - half) * art.D, (cy - half) * art.D, (cx + half) * art.D, (cy + half) * art.D)
+
+
+def frames_outside(path, square):
+    """Every frame with the square painted out. They must all be the same picture."""
+    seen = []
+    with Image.open(path) as im:
+        for i in range(im.n_frames):
+            im.seek(i)
+            rgb = im.convert("RGB")
+            rgb.paste((0, 0, 0), square)
+            seen.append(rgb.tobytes())
+    return seen
 
 
 class Contrast(unittest.TestCase):
@@ -83,28 +103,50 @@ class Built(unittest.TestCase):
     def test_every_frame_past_the_mark_square_is_untouched(self):
         # Only the square around the mark may change; that is what keeps later frames small.
         # Paint the square black in every frame: what is left must be identical on all four sides of it.
-        half = art.BOX // 2
-        square = ((art.CX - half) * art.D, (art.CY - half) * art.D, (art.CX + half) * art.D, (art.CY + half) * art.D)
-
-        def outside(frame):
-            rgb = frame.convert("RGB")
-            rgb.paste((0, 0, 0), square)
-            return rgb.tobytes()
-
-        with Image.open(os.path.join(self.out, "images", "hero.gif")) as im:
-            ref = outside(im)
-            for i in range(1, im.n_frames):
-                im.seek(i)
-                self.assertEqual(outside(im), ref, "frame %d" % i)
+        seen = frames_outside(os.path.join(self.out, "images", "hero.gif"), mark_square("tide"))
+        self.assertGreater(len(seen), 20)
+        self.assertEqual(len(set(seen)), 1)
 
     def test_the_square_is_the_only_part_that_ever_changes(self):
         # The other half of the claim: inside the square, some frame does differ.
-        half = art.BOX // 2
-        square = ((art.CX - half) * art.D, (art.CY - half) * art.D, (art.CX + half) * art.D, (art.CY + half) * art.D)
+        square = mark_square("tide")
         with Image.open(os.path.join(self.out, "images", "hero.gif")) as im:
             ref = im.convert("RGB").crop(square).tobytes()
             im.seek(3)
             self.assertNotEqual(im.convert("RGB").crop(square).tobytes(), ref)
+
+    def test_the_banner_scene_keeps_the_same_two_rules_around_its_own_square(self):
+        # The banner scene puts the mark somewhere else, so its square is somewhere else too.
+        self.assertNotEqual(mark_square("banner"), mark_square("tide"))
+        with tempfile.TemporaryDirectory() as out:
+            build(spec(BANNER_SPEC), out)
+            path = os.path.join(out, "images", "hero.gif")
+            seen = frames_outside(path, mark_square("banner"))
+            self.assertGreater(len(seen), 20)
+            self.assertEqual(len(set(seen)), 1)
+            with Image.open(path) as im:
+                ref = im.convert("RGB").crop(mark_square("banner")).tobytes()
+                im.seek(3)
+                self.assertNotEqual(im.convert("RGB").crop(mark_square("banner")).tobytes(), ref)
+                im.seek(0)
+                first = im.convert("RGB").tobytes()
+                im.seek(im.n_frames - 1)
+                self.assertEqual(first, im.convert("RGB").tobytes())
+
+    def test_the_two_scenes_draw_different_heroes(self):
+        theme = render.theme_of({})
+        a = art.hero_background(theme, "Eyebrow", "Headline", scene="tide").tobytes()
+        b = art.hero_background(theme, "Eyebrow", "Headline", scene="banner").tobytes()
+        self.assertNotEqual(a, b)
+
+    def test_the_edge_is_straight_unless_the_spec_asks_for_an_arc(self):
+        s = spec()
+        s.pop("edge", None)
+        self.assertIn("linear-gradient(", render.build_html(s))
+        self.assertNotIn("radial-gradient(", render.build_html(s))
+        s["edge"] = "arc"
+        self.assertIn("radial-gradient(", render.build_html(s))
+        self.assertNotIn("linear-gradient(", render.build_html(s))
 
     def test_no_background_images_scripts_or_style_blocks(self):
         self.assertNotIn("url(", self.page)
@@ -113,7 +155,7 @@ class Built(unittest.TestCase):
 
     def test_placeholders_are_filled_from_the_spec_data(self):
         self.assertNotRegex(self.page, r"\{\{")
-        self.assertIn("Hey Sam :)", self.page)
+        self.assertIn("Hi Sam,", self.page)
 
     def test_text_is_escaped(self):
         s = spec()
@@ -142,7 +184,7 @@ class Built(unittest.TestCase):
         self.assertEqual(len(cids), 2)
         for cid in cids:
             self.assertIn("cid:" + cid, body)
-        self.assertIn("Sign in to Northlight", parsed.get_body(preferencelist=("plain",)).get_content())
+        self.assertIn("Set up the backup", parsed.get_body(preferencelist=("plain",)).get_content())
 
 
 class Refusals(unittest.TestCase):
@@ -187,11 +229,11 @@ class Refusals(unittest.TestCase):
         self.assert_error(lambda p: p.replace(' alt=""', "", 1), "without alt")
 
     def test_the_words_url_in_visible_text_are_not_a_background_image(self):
-        errors, _w, _r = self.broken(lambda p: p.replace("Hey Sam :)", "Hey Sam, see url(here) :)", 1))
+        errors, _w, _r = self.broken(lambda p: p.replace("Hi Sam,", "Hi Sam, see url(here)", 1))
         self.assertEqual(errors, [])
 
     def test_unfilled_placeholder_is_a_warning(self):
-        _errors, warnings, _rows = self.broken(lambda p: p.replace("Hey Sam :)", "Hey {{name}} :)", 1))
+        _errors, warnings, _rows = self.broken(lambda p: p.replace("Hi Sam,", "Hi {{name}},", 1))
         self.assertTrue(any("placeholders not filled: name" in w for w in warnings), warnings)
 
     def test_missing_preheader_is_a_warning(self):
@@ -250,8 +292,8 @@ class Specs(unittest.TestCase):
             build(spec(), out, {"name": "Robin"})
             msg = eml.message(out, "a@example.com", "b@example.com", "s")
             parsed = email.message_from_bytes(bytes(msg), policy=policy.default)
-            self.assertIn("Hey Robin :)", parsed.get_body(preferencelist=("html",)).get_content())
-            self.assertIn("Hey Robin :)", parsed.get_body(preferencelist=("plain",)).get_content())
+            self.assertIn("Hi Robin,", parsed.get_body(preferencelist=("html",)).get_content())
+            self.assertIn("Hi Robin,", parsed.get_body(preferencelist=("plain",)).get_content())
 
 
 class Marks(unittest.TestCase):
@@ -326,6 +368,42 @@ class Schema(unittest.TestCase):
         self.assertEqual(self.schema["$defs"]["tone"]["enum"], list(render.TONES))
         self.assertEqual(props["hero"]["properties"]["mark"]["oneOf"][0]["enum"], sorted(art.MARKS))
         self.assertEqual(props["cards"]["maxItems"], 3)
+        self.assertEqual(self.schema["$defs"]["scene"]["enum"], list(render.SCENES))
+        self.assertEqual(set(render.SCENES), set(art.SCENES))
+        self.assertEqual(self.schema["$defs"]["edge"]["enum"], list(render.EDGES))
+
+    def test_a_shape_may_carry_a_colour_of_its_own(self):
+        shape = {"points": [[10, 10], [90, 10], [50, 90]], "fill": "#3366cc"}
+        s = dict(spec(), hero={"headline": "Hello", "mark": [shape]})
+        self.assertEqual(faults(s, self.schema, self.schema), [])
+        im = art.mark_layer([shape], (255, 0, 0), 200, 2.0, shadow=False, glow=False)
+        self.assertEqual(im.getpixel((100, 80)), (0x33, 0x66, 0xcc, 255))
+        bad = dict(spec(), hero={"headline": "Hello", "mark": [dict(shape, fill="blue")]})
+        self.assertTrue(any("allowed forms" in f for f in faults(bad, self.schema, self.schema)))
+        for fill in ("blue", "#12345", "#gggggg", "#12 456", "#+1+2+3", 5):
+            with self.assertRaises(ValueError, msg=fill):
+                art.resolve_mark([dict(shape, fill=fill)])
+            self.assertNotEqual(faults(dict(spec(), hero={"mark": [dict(shape, fill=fill)]}), self.schema, self.schema), [])
+
+    def test_a_shape_alpha_outside_0_to_1_is_refused_by_the_schema_and_the_build(self):
+        shape = {"points": [[10, 10], [90, 10], [50, 90]], "fill": "light"}
+        for alpha in (2, -1, "x", True):
+            with self.assertRaises(ValueError, msg=alpha):
+                art.resolve_mark([dict(shape, alpha=alpha)])
+            self.assertNotEqual(faults(dict(spec(), hero={"mark": [dict(shape, alpha=alpha)]}), self.schema, self.schema), [])
+        self.assertEqual(art.resolve_mark([dict(shape, alpha=0.5)])[0]["alpha"], 0.5)
+
+    def test_every_preset_mark_draws_in_both_scenes(self):
+        theme = render.theme_of({})
+        for name in sorted(art.MARKS):
+            for scene in render.SCENES:
+                with tempfile.TemporaryDirectory() as out:
+                    stats = art.hero_gif(theme, "Eyebrow", "Headline", name, os.path.join(out, "hero.gif"), scene=scene)
+                    self.assertGreater(stats["frames"], 20, (name, scene))
+
+    def test_an_unknown_scene_is_refused_by_the_art_module_too(self):
+        with self.assertRaises(ValueError):
+            art.mark_centre("spiral")
 
     def test_every_example_spec_fits_the_schema(self):
         names = sorted(n for n in os.listdir(EXAMPLES) if os.path.isfile(os.path.join(EXAMPLES, n, "mail.json")))
@@ -340,6 +418,8 @@ class Schema(unittest.TestCase):
                              ({"cards": [{}, {}, {}, {}]}, "4 items"),
                              ({"cards": [{"tone": "loud"}]}, "is not one of"),
                              ({"hero": {"mark": "sphere"}}, "allowed forms"),
+                             ({"hero": {"scene": "spiral"}}, "is not one of"),
+                             ({"edge": "wavy"}, "is not one of"),
                              ({"hero": {"mark": [{"points": [[0, 0], [1, 1]]}]}}, "allowed forms"),
                              ({"panel": {"button": {"label": "Go"}}}, "href is missing")):
             changed = dict(spec(), **change)
@@ -392,7 +472,7 @@ class Site(unittest.TestCase):
         docs = os.path.join(root, "docs")
         names = sorted(n for n in os.listdir(os.path.join(docs, "examples"))
                        if os.path.isdir(os.path.join(docs, "examples", n)))
-        self.assertEqual(names, ["checkin", "export"])
+        self.assertEqual(names, ["export", "release", "welcome"])
         with open(os.path.join(docs, "index.html"), encoding="utf-8") as f:
             page = f.read()
         for name in names:

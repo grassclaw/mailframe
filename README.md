@@ -19,19 +19,22 @@
 ---
 <!-- markframe:end -->
 
-<p align="center"><img src="./examples/checkin/out/images/hero.gif" width="600" alt="A mail hero: a faint grid and rings on a dark field, a dial, and a small cube that hops, shimmers and sparkles above the words IT'S BEEN A WHILE"></p>
+<p align="center"><img src="./examples/welcome/out/images/hero.gif" width="600" alt="A mail hero: lines of swell across a dark field, and a small cube that hops, shimmers and sparkles above the words Your notebook is ready"></p>
 
 That is the top of an email, not a web page. `mailframe` builds HTML mail that looks like the product
 that sent it, with a mark that moves, and that still arrives whole in a real inbox.
 
-<p align="center"><img src="./examples/checkin/out/preview.png" width="820" alt="The example mail at desktop width and at phone width"></p>
+<p align="center"><img src="./examples/welcome/out/preview.png" width="820" alt="The welcome example at desktop width and at phone width"></p>
 
-The mail comes from one JSON file, [`examples/checkin/mail.json`](./examples/checkin/mail.json), and `build`. The picture of it comes from `preview`.
+The mail comes from one JSON file, [`examples/welcome/mail.json`](./examples/welcome/mail.json), and `build`. The picture of it comes from `preview`.
 
-A second spec, [`examples/export/mail.json`](./examples/export/mail.json), gives the same layout to another product: its own
-colours, the `prism` mark and a card in the `ok` tone.
+Two more specs give the same code to other made-up products. [`examples/release/mail.json`](./examples/release/mail.json)
+uses the `banner` scene and a mark in its own colours.
+[`examples/export/mail.json`](./examples/export/mail.json) uses the `prism` mark, a card in the `ok` tone and an arched edge under the cards.
 
-<p align="center"><img src="./examples/export/out/preview.png" width="820" alt="A second example mail at desktop width and at phone width: a dark teal field, a green prism mark and the headline YOUR FILES ARE READY"></p>
+<p align="center"><img src="./examples/release/out/preview.png" width="820" alt="The release-note example at desktop width and at phone width: an indigo field of dots, a kite mark at the left and the headline Sync, twice as fast beside it"></p>
+
+<p align="center"><img src="./examples/export/out/preview.png" width="820" alt="The export example at desktop width and at phone width: a dark teal field, a green prism mark and the headline Your files are ready"></p>
 
 <!-- markframe:block:sec-quick-start:start -->
 <a id="quick-start"></a>
@@ -44,17 +47,17 @@ colours, the `prism` mark and a card in the `ok` tone.
 git clone https://github.com/grassclaw/mailframe && cd mailframe
 python3 -m pip install "pillow>=10.1"
 
-python3 -m mailframe build   examples/checkin/mail.json --out out   # draw the hero, write out/index.html
-python3 -m mailframe check   examples/checkin/mail.json --out out   # contrast, size, images, structure
+python3 -m mailframe build   examples/welcome/mail.json --out out   # draw the hero, write out/index.html
+python3 -m mailframe check   examples/welcome/mail.json --out out   # contrast, size, images, structure
 python3 -m mailframe preview --out out                              # out/preview.png (needs Chrome or Chromium)
-python3 -m mailframe eml     --out out --from "Northlight <hello@example.com>" --to you@example.com --subject "It's been a while"
+python3 -m mailframe eml     --out out --from "Hearthlog <hello@example.com>" --to you@example.com --subject "Your notebook is ready"
 ```
 
 `eml` packs what `build` wrote into `out/mail.eml`: the HTML, the same words as plain text, and the
 images embedded. Open it in a mail program to look at it, or hand it to the sender you already use.
 Send it to yourself before you send it to anyone else.
 
-Fill `{{placeholders}}` per reader at build time with `build --data name=Sam --data days_left=14`, or from
+Fill `{{placeholders}}` per reader at build time with `build --data name=Sam --data notes=3`, or from
 the `data` block in the spec. Build once per reader, then `eml` once per reader.
 
 <!-- markframe:block:sec-why-mail-needs-its-own-tool:start -->
@@ -70,10 +73,10 @@ that breaks the ones it can read from the output; the rest are held by the gener
 | Rule | Why | Held by |
 |---|---|---|
 | Every image is an `<img>`, present, with `alt` | Senders embed `<img>` files. An image named only in CSS is not embedded, so it goes missing. | `check` |
-| No background images | Same reason. The one curve is a CSS gradient with a flat colour behind it. | `check` |
+| No background images | Same reason. The edge under the cards is a CSS gradient with a flat colour behind it. | `check` |
 | No `<style>` block, script or stylesheet link | Clients strip them. Every style is on its element. | `check` |
 | Text contrast is at least 4.5:1 for four kinds of colour vision | Normal, protanopia, deuteranopia and tritanopia. Some of your readers are colour-blind. | `check` |
-| The HTML stays under 102 KB | Past about that size Gmail clips a message. The example's HTML is 5,794 bytes. | `check` |
+| The HTML stays under 102 KB | Past about that size Gmail clips a message. The welcome example's HTML is 5,729 bytes. | `check` |
 | The animation is one GIF, and its first frame is the still | A client that plays no animation shows frame one. | tests |
 | Only the square around the mark changes between frames | That is what keeps the file small. | tests |
 | The hero fades to a flat colour at its foot | The live HTML under it can then sit on a plain background and the join does not show. | generator |
@@ -86,12 +89,12 @@ that breaks the ones it can read from the output; the rest are held by the gener
 </p>
 <!-- markframe:block:sec-how-the-hero-stays-small:end -->
 
-The example hero is 1200 x 472 pixels (600 x 236 points at 2x), 26 frames and a 6.9 second loop. Built on macOS with
-Impact as the headline font it is 190,562 bytes; another headline font gives a slightly different size.
+The welcome example's hero is 1200 x 472 pixels (600 x 236 points at 2x), 26 frames and a 6.9 second loop. Built on macOS
+with Arial Bold as the headline font it is 145,744 bytes; another headline font gives a slightly different size.
 
 - One palette is shared by every frame, so nothing flickers.
 - Only the 132-point square around the mark changes. Later frames are stored as that rectangle alone.
-- The grid, rings, dial, label and headline are drawn once.
+- The field, its pattern, the label and the headline are drawn once.
 
 The mark hops twice, a band of light crosses it, two stars wink at its corner, and it rests for four seconds.
 
@@ -105,10 +108,10 @@ The mark hops twice, a band of light crosses it, two stars wink at its corner, a
 | Client | State |
 |---|---|
 | Gmail | Reported. A mail of this same construction, with a 186 KB animated hero embedded in the message, arrived and animated in a Gmail inbox, by its reader's account, December 2026. |
-| Chrome at 660 px and 375 px | Seen. This is what `preview` renders, and what the two pictures at the top show. |
+| Chrome at 660 px and 375 px | Seen. This is what `preview` renders, and what the pictures at the top show. |
 | Apple Mail, Outlook, Yahoo, others | Not tested. |
 | Dark mode recolouring in any client | Not tested. |
-| A client with no CSS gradients | Not tested. By design the cards sit on the flat field colour with a straight edge into the paper. |
+| A client with no CSS gradients | Not tested. By design the cards sit wholly on the flat field colour. |
 
 If you test a client, open an issue or a pull request with a screenshot and this table gets a row.
 
@@ -122,24 +125,27 @@ If you test a client, open an issue or a pull request with a screenshot and this
 ```json
 {
   "preheader": "The inbox preview line.",
-  "topbar":  { "wordmark": "Northlight", "initials": "{{initials}}" },
-  "hero":    { "eyebrow": "Account check-in", "headline": "It's been a while", "mark": "cube" },
-  "line":    { "lead": "Hey {{name}} :)", "text": "One sentence under the hero." },
-  "cards":   [ { "label": "Last seen", "value": "17 Aug" }, { "label": "Access expires in", "value": "14 days", "tone": "warn" } ],
-  "panel":   { "heading": "The one ask", "body": "Why.", "button": { "label": "Sign in", "href": "https://example.com" }, "aside": ["as {{email}}"] },
-  "note":    { "lead": "Need help?", "text": "Reply to this email." },
+  "topbar":  { "wordmark": "Hearthlog", "initials": "{{initials}}" },
+  "hero":    { "eyebrow": "Welcome", "headline": "Your notebook is ready", "mark": "cube", "scene": "tide" },
+  "line":    { "lead": "Hi {{name}},", "text": "One sentence under the hero." },
+  "cards":   [ { "label": "Notes so far", "value": "3" }, { "label": "Backup", "value": "Not set up", "tone": "warn" } ],
+  "panel":   { "heading": "The one ask", "body": "Why.", "button": { "label": "Set up the backup", "href": "https://example.com" }, "aside": ["as {{email}}"] },
+  "note":    { "lead": "Not you?", "text": "Reply to this email." },
   "footer":  "Why the reader got this.",
+  "edge":    "straight",
   "theme":   { "field": "#170f22", "accent": "#ffb86b" },
   "data":    { "name": "Sam" }
 }
 ```
 
-[`mail.schema.json`](./mail.schema.json) describes every key. [`examples/checkin/mail.json`](./examples/checkin/mail.json) names it under
+[`mail.schema.json`](./mail.schema.json) describes every key. [`examples/welcome/mail.json`](./examples/welcome/mail.json) names it under
 `"$schema"`, which is how an editor that reads JSON Schema finds it. The schema refuses any key it does not know.
 `build` is looser: it refuses an unknown theme key, a colour that is not `#rrggbb`, a fourth card, an unknown tone,
-an unknown mark and a button link that is not http, https or mailto, and ignores other keys it does not read.
+an unknown mark, scene or edge and a button link that is not http, https or mailto, and ignores other keys it does not read.
 
-- `mark` is a preset (`cube`, `prism`) or your own list of polygons on a 100-unit box. Use your project's own mark.
+- `scene` lays out the hero: `tide` puts the mark in the middle over lines of swell with the words under it; `banner` puts the mark at the left over a field of dots with the words beside it.
+- `mark` is a preset (`cube`, `kite`, `prism`) or your own list of polygons on a 100-unit box. A polygon's `fill` is `accent`, `light`, `dark` or a colour of its own such as `#3366cc`. Use your project's own mark.
+- `edge` is the line under the cards where the field meets the paper: `straight` (the default) or `arc`. `scene` defaults to `tide`.
 - `cards` takes up to three. `tone` is `neutral`, `warn` or `ok`.
 - `panel.button.href` starts with `https://`, `http://` or `mailto:`.
 - `theme` overrides any colour in [`mailframe/render.py`](./mailframe/render.py). A misspelled key is an error.
@@ -163,7 +169,7 @@ build, check, preview, send to yourself, then send.
 </p>
 <!-- markframe:block:sec-limits:end -->
 
-- One layout: top bar, hero, one line, up to three cards, one panel, one note, footer.
+- One layout: top bar, hero, one line, up to three cards, one panel, one note, footer. The hero has two scenes and the edge two shapes.
 - `mailframe` does not send mail. It writes the HTML and the `.eml`.
 - The headline is drawn with a system font unless you name one.
 - Left-to-right text only in the hero.
@@ -175,11 +181,11 @@ build, check, preview, send to yourself, then send.
 </p>
 <!-- markframe:block:sec-development:end -->
 
-`make check` runs the unit tests, builds and checks the two examples, and compares the project page's
+`make check` runs the unit tests, builds and checks the three examples, and compares the project page's
 copies of the mail HTML with that build. The design and what remains
 unproven are in [`docs/DESIGN.md`](./docs/DESIGN.md). See [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 
-The project page, with both examples shown live, is at [grassclaw.github.io/mailframe](https://grassclaw.github.io/mailframe/).
+The project page, with all three examples shown live, is at [grassclaw.github.io/mailframe](https://grassclaw.github.io/mailframe/).
 
 Sibling tools: [markframe](https://github.com/grassclaw/markframe) frames this README, and
 [deckframe](https://github.com/grassclaw/deckframe) builds a presentation from Markdown or JSON as offline HTML,

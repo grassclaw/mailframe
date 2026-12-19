@@ -3,7 +3,7 @@
 1. Fork, branch from `main`, and keep one change per commit.
 2. Commit subjects follow Conventional Commits: `<type>(<scope>): <summary>`, lowercase, imperative,
    72 characters or fewer. Types: feat, fix, docs, test, refactor, perf, build, ci, chore.
-3. Run the gate before you push: `make check`. It runs the unit tests, builds and checks the two examples,
+3. Run the gate before you push: `make check`. It runs the unit tests, builds and checks the three examples,
    then compares the project page's copies of the mail HTML with what it just built.
 4. A change to how the mail is drawn comes with a fresh `out/` folder under each example and, if you have
    Chrome or Chromium, a fresh `make preview`.

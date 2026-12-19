@@ -34,7 +34,8 @@ def build(spec, out_dir, data=None):
     merged = dict(spec.get("data", {}), **(data or {}))
     os.makedirs(os.path.join(out_dir, "images"), exist_ok=True)
     stats = art.hero_gif(theme, render.fill(hero.get("eyebrow", ""), merged), render.fill(hero.get("headline", ""), merged).replace("'", "\u2019"),
-                         hero.get("mark", "cube"), os.path.join(out_dir, "images", "hero.gif"), fonts=spec.get("fonts"))
+                         hero.get("mark", "cube"), os.path.join(out_dir, "images", "hero.gif"), fonts=spec.get("fonts"),
+                         scene=hero.get("scene", "tide"))
     art.mark_png(theme, hero.get("mark", "cube"), os.path.join(out_dir, "images", "mark.png"))
     with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
         f.write(render.build_html(spec, data))

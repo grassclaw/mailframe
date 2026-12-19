@@ -2,15 +2,15 @@
 
 **What it is:** a generator, a checker and an agent skill for HTML mail with an animated hero.
 **Audience:** people and agents who send product mail and want it to look like the product.
-**Version:** 0.1.0, 2026-12-15. **Review state:** one independent read before the first push; its findings are in section 3. Facts below are marked
+**Version:** 0.2.0, 2026-12-19. **Review state:** one independent read before the first push; its findings are in section 3. Facts below are marked
 seen (with the command or observation), reported (with the source) or inferred.
 
 ## 1. Context
 
 Product mail is usually a plain template, because the things that make a product page look like
 itself (CSS backgrounds, gradients, motion) do not survive mail clients. This project started from
-one mail that did keep the look: a dark field with a faint grid and rings, a mark that moves, cards
-across a curve, and a paper panel with one ask. The target is that result from one JSON file and one
+one mail that did keep the look: a dark field with a pattern drawn into it, a mark that moves, cards
+across the edge of the field, and a paper panel with one ask. The target is that result from one JSON file and one
 command, with checks that stop the known failures before a reader sees them. Sending is out of scope.
 
 ## 2. Core constraint
@@ -33,10 +33,10 @@ Assumptions challenged while building, and by one independent read before the fi
 
 | Assumption | What happened | Revision |
 |---|---|---|
-| Background images are fine if the files sit beside the HTML | The sender embedded `<img>` files only | Grid drawn into the hero; hero fades to a flat colour; curve is a CSS gradient |
+| Background images are fine if the files sit beside the HTML | The sender embedded `<img>` files only | Pattern drawn into the hero; hero fades to a flat colour; the edge is a CSS gradient |
 | An animated hero near 190 KB is too heavy to embed | Reported: a 186 KB embedded hero arrived and animated in Gmail | Kept embedded; size is printed by `build` and `check` |
 | The frame count equals the timeline length | Pillow merges identical neighbouring frames (29 poses, 26 frames written) | `build` reports the count read back from the file |
-| Drawing a translucent line straight onto an RGBA image blends it | It replaced the pixels; the grid came out opaque | Lines are drawn on their own layer and composited |
+| Drawing a translucent line straight onto an RGBA image blends it | It replaced the pixels; the lines came out opaque | Lines are drawn on their own layer and composited |
 | `eml --data` personalises the message | It filled the plain text only; the HTML was already built (found by an independent read, 2026-12-15) | Data is given to `build`, which writes both parts |
 | The tests hold the rules they name | An independent read found the frame test covered one side of the square and most refusals had no test | Frame test compares everything outside the square; each refusal has a test |
 
@@ -69,7 +69,7 @@ out/ ──► preview (headless Chrome or Chromium) ──► out/preview.png
   named in the HTML and missing on disk is an error, not a silent gap.
 - **Failure behaviour:** `render.validate` runs before anything is drawn. An unknown theme key, a
   colour that is not `#rrggbb`, an unknown tone, more than three cards, a button link that is not
-  http, https or mailto, an unknown mark preset or a missing font file named in the spec stops the
+  http, https or mailto, an unknown mark preset, scene or edge, a shape fill that is not accent, light, dark or `#rrggbb`, a shape alpha outside 0 to 1, or a missing font file named in the spec stops the
   build with the name of the thing that is wrong.
 - **Per-reader data** is given to `build`. `eml` only packs what `build` wrote, so the HTML and the
   plain text always carry the same words (seen: a first version filled only the plain text).
@@ -77,9 +77,9 @@ out/ ──► preview (headless Chrome or Chromium) ──► out/preview.png
 ## 6. Repositories
 
 One repository. `mailframe/` is the package; `mail.schema.json` describes the spec, and a test holds
-it to the renderer's own theme keys, tones and marks; `examples/checkin/` is the
-fixture the README shows first and the tests build, `examples/export/` is a second spec with its own
-theme and mark, and the gate builds both; `tests/` is the unit suite; `docs/index.html` is the project page, which
+it to the renderer's own theme keys, tones, marks, scenes and edges; `examples/welcome/` is the
+fixture the README shows first and the tests build, `examples/release/` and `examples/export/` are two
+more specs with their own themes, marks, scene and edge, and the gate builds all three; `tests/` is the unit suite; `docs/index.html` is the project page, which
 shows the built examples copied in by `make site`; `SKILL.md` is the agent skill. Pillow is the only dependency.
 
 ## 7. Build roadmap
@@ -88,6 +88,7 @@ shows the built examples copied in by `make site`; `SKILL.md` is the agent skill
 |---|---|---|
 | 0.1 One layout, built and checked | `make check` passes from a fresh clone; the example renders at desktop and phone width | done (seen: `make check`, `make preview`) |
 | 0.2 Client evidence | Screenshots of the example in Gmail, Apple Mail and Outlook, with dark mode, added to the README table | not started |
+| 0.25 Two hero scenes | `tide` and `banner`, each held to the frame rules by a test; straight or arched edge | done (seen: `make check`, 2026-12-19) |
 | 0.3 More layouts | A release note and a digest layout, each with a fixture | not started |
 | 0.4 Bundled open headline font | The same headline on every machine | not started |
 
@@ -95,7 +96,7 @@ shows the built examples copied in by `make site`; `SKILL.md` is the agent skill
 
 | Risk | Evidence or uncertainty | Mitigation | Still to verify |
 |---|---|---|---|
-| A client draws no CSS gradient | Inferred from mail-client documentation; not tested | Flat field colour behind the curve | Slice 0.2 |
+| A client draws no CSS gradient | Inferred from mail-client documentation; not tested | Flat field colour behind the edge | Slice 0.2 |
 | A client recolours the mail in dark mode | Not tested | None yet | Slice 0.2 |
 | The headline differs by machine | Seen: font lookup falls back through a list | `fonts.headline` names a file | Slice 0.4 |
 | The colour-blind matrices misjudge a pair | The matrices are a model | 4.5:1 is required in every view, not only the modelled ones | A reader study is out of scope |
@@ -109,6 +110,11 @@ shows the built examples copied in by `make site`; `SKILL.md` is the agent skill
 - `make check` after the spec schema was added: 43 unit tests (seen passing 2026-12-19, macOS, Python 3.11).
 - `make check` with the second example and the project page: 44 unit tests, both examples built and checked,
   the page's copies of the mail HTML equal to the build (seen passing 2026-12-19, macOS, Python 3.11).
+- 2026-12-19: the hero was redrawn. The first design (a grid, rings and a dial with a condensed capital headline) and
+  the first example's words stood too close to the mail this project started from, so both were replaced: two scenes
+  (`tide`, `banner`), a straight or arched edge under the cards, a shape colour of its own, and three examples for
+  made-up products. `make check`: 51 unit tests, three examples built and checked (seen passing, macOS, Python 3.11). A spec with no
+  `edge` now gets the straight line where it used to get the arc, so the version moves to 0.2.0.
 - Not verified: any mail client other than the report in the README.
 
 ## 10. Prerequisites and decisions

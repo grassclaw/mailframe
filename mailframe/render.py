@@ -3,8 +3,8 @@
 Rules this file keeps, each learned from a mail client:
 
 * No CSS background images. Senders embed <img> files, not files named in CSS, so a
-  background image is the first thing to go missing. The one curve is a CSS gradient with
-  a flat colour behind it for clients that draw no gradients.
+  background image is the first thing to go missing. The edge under the cards is a CSS
+  gradient with a flat colour behind it for clients that draw no gradients.
 * No <style> block and no web fonts. Everything a client needs is on the element.
 * The button and the lines beside it are inline-block siblings, not table cells, so they
   sit side by side on a wide screen and stack on a phone with no media query. The cards
@@ -30,7 +30,7 @@ THEME = {
     "glow_dial": "#5a2f86",
     "glow_side": "#2f3f8a",
     "accent": "#ffb86b",
-    "edge": "#c98a4b",           # the hairline along the curve
+    "edge": "#c98a4b",           # the hairline where the field meets the paper
     "warn": "#ffb86b",
     "ok": "#6fd6a0",
     "paper": "#f6f2ee",
@@ -46,6 +46,8 @@ FONT = "-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif"
 PLACEHOLDER = re.compile(r"\{\{\s*([a-zA-Z0-9_]+)\s*\}\}")
 COLOUR = re.compile(r"^#[0-9a-fA-F]{6}$")
 TONES = ("neutral", "warn", "ok")
+SCENES = ("tide", "banner")
+EDGES = ("straight", "arc")
 HREF = re.compile(r"^(https?://|mailto:)", re.I)
 
 
@@ -54,6 +56,11 @@ def validate(spec):
     for key, value in theme_of(spec).items():
         if not isinstance(value, str) or not COLOUR.match(value):
             raise ValueError("theme.%s must be a colour like #1a2b3c, got %r" % (key, value))
+    scene = spec.get("hero", {}).get("scene", "tide")
+    if scene not in SCENES:
+        raise ValueError("hero.scene must be one of %s, got %r" % (", ".join(SCENES), scene))
+    if spec.get("edge", "straight") not in EDGES:
+        raise ValueError("edge must be one of %s, got %r" % (", ".join(EDGES), spec.get("edge")))
     cards = spec.get("cards", [])
     if len(cards) > 3:
         raise ValueError("cards: three at most, got %d" % len(cards))
@@ -159,12 +166,17 @@ def build_html(spec, data=None):
           '<div style="color:%s;font-size:15.5px;line-height:1.5;"><span style="color:%s;font-weight:800;">%s</span>&nbsp; %s</div></td></tr>'
           % (t["field"], t["field"], t["on_field_muted"], t["on_field"], tx("lead", "line"), tx("text", "line")))
 
-    # Cards across the curve. The curve is one gradient; without it the cards sit on the flat field.
+    # Cards across the edge where the field meets the paper. The edge is one gradient, straight or an arc;
+    # without gradients the cards sit on the flat field.
     cards = spec.get("cards", [])
     if cards:
         width = {1: 100, 2: 49, 3: 32}[len(cards)]
-        w('<tr><td bgcolor="%s" style="background-color:%s;background-image:radial-gradient(ellipse 86%% 200px at 50%% -130px, %s 98.5%%, %s 98.8%%, %s 99.85%%, %s 100%%);padding:6px 28px 0 28px;">'
-          % (t["field"], t["field"], t["field"], t["edge"], t["edge"], t["paper"]))
+        if spec.get("edge", "straight") == "arc":
+            edge = "radial-gradient(ellipse 86%% 200px at 50%% -130px, %s 98.5%%, %s 98.8%%, %s 99.85%%, %s 100%%)"
+        else:
+            edge = "linear-gradient(to bottom, %s 56%%, %s 56%%, %s 59%%, %s 59%%)"
+        w('<tr><td bgcolor="%s" style="background-color:%s;background-image:%s;padding:6px 28px 0 28px;">'
+          % (t["field"], t["field"], edge % (t["field"], t["edge"], t["edge"], t["paper"])))
         w('<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>')
         for i, c in enumerate(cards):
             if i:
