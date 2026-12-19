@@ -1,4 +1,5 @@
 {
+  "$schema": "https://raw.githubusercontent.com/grassclaw/mailframe/main/mail.schema.json",
   "preheader": "Your Northlight access expires in {{days_left}} days. Sign in once to keep it.",
   "topbar": { "wordmark": "Northlight", "initials": "{{initials}}" },
   "hero": { "eyebrow": "Account check-in", "headline": "It's been a while", "mark": "cube" },

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grassclaw/mailframe/main/mail.schema.json",
+  "preheader": "Your Saltmarsh export finished: {{files}} files, ready to download until {{expires}}.",
+  "topbar": { "wordmark": "Saltmarsh", "initials": "{{initials}}" },
+  "hero": { "eyebrow": "Export finished", "headline": "Your files are ready", "mark": "prism" },
+  "line": { "lead": "Hi {{name}},", "text": "the export you asked for on {{requested}} has finished." },
+  "cards": [
+    { "label": "Files", "value": "{{files}}" },
+    { "label": "Size", "value": "{{size}}" },
+    { "label": "Checked", "value": "All intact", "tone": "ok" }
+  ],
+  "panel": {
+    "heading": "Download it before {{expires}}",
+    "body": "The archive holds everything in the Harbour project as it stood when the export began. The link works once you are signed in.",
+    "button": { "label": "Download the archive", "href": "https://example.com/exports/{{export_id}}" },
+    "aside": ["{{size}} zip", "for {{email}}"]
+  },
+  "note": { "lead": "Didn't ask for this?", "text": "Reply to this email and we'll look into it." },
+  "footer": "You're getting this because an export was started from your Saltmarsh account.",
+  "theme": {
+    "outer": "#e3e9ea", "field": "#0b2630", "bar": "#081d25", "bar_rule": "#17404d",
+    "card": "#113642", "card_rule": "#24566a", "on_field": "#eef7f8", "on_field_muted": "#a9c6cc",
+    "label": "#9fbdc4", "headline": "#eef7f8", "grid": "#3f7483", "ring": "#5f97a6",
+    "glow_dial": "#12606b", "glow_side": "#1d4a7a", "accent": "#7fe0c3", "edge": "#3fa98c",
+    "warn": "#ffcf8a", "ok": "#7fe0c3", "paper": "#f2f6f6", "panel": "#fbfdfd", "panel_rule": "#cfdcde",
+    "ink": "#0b2630", "ink_muted": "#4a6470", "button": "#0b2630", "button_text": "#ffffff", "foot_text": "#9fbdc4"
+  },
+  "data": {
+    "name": "Robin", "initials": "RK", "email": "robin@example.com", "requested": "2 March",
+    "files": "1,284", "size": "312 MB", "expires": "9 March", "export_id": "ex-4471"
+  }
+}

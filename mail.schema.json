@@ -1,0 +1,341 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/grassclaw/mailframe/main/mail.schema.json",
+  "title": "mailframe mail spec",
+  "description": "One mail: a top bar, an animated hero, one line, up to three cards, one panel with one ask, a note and a footer. Any text may hold {{key}} placeholders, filled from data or from build --data.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "The address of this schema, for editors."
+    },
+    "preheader": {
+      "type": "string",
+      "description": "The inbox preview line. Hidden in the mail itself."
+    },
+    "topbar": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wordmark": {
+          "type": "string",
+          "description": "The product name beside the mark."
+        },
+        "initials": {
+          "type": "string",
+          "description": "The reader's initials, drawn in a circle at the right. Left out when absent."
+        }
+      }
+    },
+    "hero": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "eyebrow": {
+          "type": "string",
+          "description": "The small label above the headline, drawn into the hero image."
+        },
+        "headline": {
+          "type": "string",
+          "description": "Drawn into the hero image. About four words stays large."
+        },
+        "mark": {
+          "description": "A preset name, or your own shapes.",
+          "default": "cube",
+          "oneOf": [
+            {
+              "type": "string",
+              "enum": [
+                "cube",
+                "prism"
+              ]
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/shape"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "line": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lead": {
+          "type": "string",
+          "description": "The bold opening, usually the greeting."
+        },
+        "text": {
+          "type": "string",
+          "description": "One sentence under the hero."
+        }
+      }
+    },
+    "cards": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/card"
+      }
+    },
+    "panel": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "heading": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        },
+        "button": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "href"
+          ],
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "href": {
+              "type": "string",
+              "description": "Starts with https://, http:// or mailto: once its placeholders are filled. The renderer checks that after filling, so a placeholder may stand for the whole address."
+            }
+          }
+        },
+        "aside": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Short lines beside the button."
+        }
+      }
+    },
+    "note": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lead": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "footer": {
+      "type": "string",
+      "description": "Why the reader got this mail."
+    },
+    "theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Overrides for the colours in mailframe/render.py.",
+      "properties": {
+        "outer": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "field": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "bar": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "bar_rule": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "card": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "card_rule": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "on_field": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "on_field_muted": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "label": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "headline": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "grid": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "ring": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "glow_dial": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "glow_side": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "edge": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "warn": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "ok": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "paper": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "panel": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "panel_rule": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "ink": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "ink_muted": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "button": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "button_text": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "foot_text": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      }
+    },
+    "fonts": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Font files for the text drawn into the hero.",
+      "properties": {
+        "headline": {
+          "type": "string",
+          "description": "Path to a font file."
+        },
+        "label": {
+          "type": "string",
+          "description": "Path to a font file."
+        }
+      }
+    },
+    "data": {
+      "type": "object",
+      "description": "Values for {{key}} placeholders. Keys are letters, digits and underscores.",
+      "propertyNames": {
+        "pattern": "^[a-zA-Z0-9_]+$"
+      },
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number"
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "tone": {
+      "type": "string",
+      "enum": [
+        "neutral",
+        "warn",
+        "ok"
+      ]
+    },
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "tone": {
+          "$ref": "#/$defs/tone",
+          "default": "neutral"
+        }
+      }
+    },
+    "shape": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "points"
+      ],
+      "properties": {
+        "points": {
+          "type": "array",
+          "minItems": 3,
+          "description": "Corners on a 100-unit box.",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "fill": {
+          "type": "string",
+          "enum": [
+            "accent",
+            "light",
+            "dark"
+          ],
+          "default": "accent"
+        },
+        "alpha": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.2,
+          "description": "How strong a light or dark fill is. Not used when fill is accent."
+        }
+      }
+    }
+  }
+}

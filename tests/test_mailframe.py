@@ -1,6 +1,7 @@
 import email
 import json
 import os
+import re
 import tempfile
 import unittest
 from email import policy
@@ -261,6 +262,150 @@ class Marks(unittest.TestCase):
     def test_unknown_theme_key_is_refused(self):
         with self.assertRaises(ValueError):
             render.theme_of({"theme": {"feild": "#000000"}})
+
+
+SCHEMA = os.path.join(HERE, "..", "mail.schema.json")
+EXAMPLES = os.path.join(HERE, "..", "examples")
+JSON_TYPES = {"object": dict, "array": list, "string": str, "number": (int, float)}
+# Every keyword faults() reads, plus the ones that only describe. A keyword outside this set would be skipped.
+KEYWORDS = {"$schema", "$id", "$defs", "$ref", "title", "description", "default", "type", "enum", "pattern", "minimum",
+            "maximum", "minItems", "maxItems", "items", "properties", "required", "additionalProperties",
+            "propertyNames", "oneOf"}
+
+
+def faults(value, rule, root, where="spec"):
+    """The ways value breaks rule, for the JSON Schema keywords mail.schema.json uses."""
+    if "$ref" in rule:
+        return faults(value, root["$defs"][rule["$ref"].rsplit("/", 1)[1]], root, where)
+    if "oneOf" in rule:
+        hits = [r for r in rule["oneOf"] if not faults(value, r, root, where)]
+        return [] if len(hits) == 1 else ["%s: matches %d of the allowed forms" % (where, len(hits))]
+    out = []
+    kinds = rule.get("type")
+    if kinds:
+        kinds = [kinds] if isinstance(kinds, str) else kinds
+        if isinstance(value, bool) or not any(isinstance(value, JSON_TYPES[k]) for k in kinds):
+            return ["%s: not a %s" % (where, " or ".join(kinds))]
+    if "enum" in rule and value not in rule["enum"]:
+        out.append("%s: %r is not one of %s" % (where, value, rule["enum"]))
+    if isinstance(value, str) and "pattern" in rule and not re.search(rule["pattern"], value):
+        out.append("%s: %r does not match %s" % (where, value, rule["pattern"]))
+    if isinstance(value, (int, float)) and not (rule.get("minimum", value) <= value <= rule.get("maximum", value)):
+        out.append("%s: %r is out of range" % (where, value))
+    if isinstance(value, list):
+        if not rule.get("minItems", 0) <= len(value) <= rule.get("maxItems", len(value)):
+            out.append("%s: %d items" % (where, len(value)))
+        for i, item in enumerate(value):
+            out += faults(item, rule.get("items", {}), root, "%s[%d]" % (where, i))
+    if isinstance(value, dict):
+        known = rule.get("properties", {})
+        extra = rule.get("additionalProperties", True)
+        for key in rule.get("required", []):
+            if key not in value:
+                out.append("%s: %s is missing" % (where, key))
+        for key, item in value.items():
+            if "propertyNames" in rule:
+                out += faults(key, rule["propertyNames"], root, "%s key %r" % (where, key))
+            if key in known:
+                out += faults(item, known[key], root, "%s.%s" % (where, key))
+            elif extra is False:
+                out.append("%s: unknown key %s" % (where, key))
+            elif isinstance(extra, dict):
+                out += faults(item, extra, root, "%s.%s" % (where, key))
+    return out
+
+
+class Schema(unittest.TestCase):
+    def setUp(self):
+        with open(SCHEMA, encoding="utf-8") as f:
+            self.schema = json.load(f)
+
+    def test_the_schema_names_the_renderers_theme_keys_tones_and_marks(self):
+        props = self.schema["properties"]
+        self.assertEqual(set(props["theme"]["properties"]), set(render.THEME))
+        self.assertEqual(self.schema["$defs"]["tone"]["enum"], list(render.TONES))
+        self.assertEqual(props["hero"]["properties"]["mark"]["oneOf"][0]["enum"], sorted(art.MARKS))
+        self.assertEqual(props["cards"]["maxItems"], 3)
+
+    def test_every_example_spec_fits_the_schema(self):
+        names = sorted(n for n in os.listdir(EXAMPLES) if os.path.isfile(os.path.join(EXAMPLES, n, "mail.json")))
+        self.assertTrue(names)
+        for name in names:
+            with open(os.path.join(EXAMPLES, name, "mail.json"), encoding="utf-8") as f:
+                self.assertEqual(faults(json.load(f), self.schema, self.schema), [], name)
+
+    def test_the_schema_and_the_build_both_refuse_these(self):
+        for change, word in (({"theme": {"acent": "#ffb86b"}}, "unknown key acent"),
+                             ({"theme": {"accent": "orange"}}, "does not match"),
+                             ({"cards": [{}, {}, {}, {}]}, "4 items"),
+                             ({"cards": [{"tone": "loud"}]}, "is not one of"),
+                             ({"hero": {"mark": "sphere"}}, "allowed forms"),
+                             ({"hero": {"mark": [{"points": [[0, 0], [1, 1]]}]}}, "allowed forms"),
+                             ({"panel": {"button": {"label": "Go"}}}, "href is missing")):
+            changed = dict(spec(), **change)
+            found = faults(changed, self.schema, self.schema)
+            self.assertTrue(any(word in f for f in found), (change, found))
+            with tempfile.TemporaryDirectory() as out:
+                with self.assertRaises(ValueError, msg=change):
+                    build(changed, out)
+
+    def test_the_schema_refuses_a_key_it_does_not_know(self):
+        # The build ignores these; only the schema catches them.
+        for change, word in (({"heading": "misplaced"}, "unknown key heading"),
+                             ({"hero": {"headlin": "Hello"}}, "unknown key headlin"),
+                             ({"cards": [{"lable": "Files"}]}, "unknown key lable")):
+            found = faults(dict(spec(), **change), self.schema, self.schema)
+            self.assertTrue(any(word in f for f in found), (change, found))
+
+    def test_every_theme_key_in_the_schema_is_a_colour(self):
+        for key, rule in self.schema["properties"]["theme"]["properties"].items():
+            self.assertEqual(rule, {"type": "string", "pattern": render.COLOUR.pattern}, key)
+
+    def test_the_schema_uses_only_keywords_the_test_validator_reads(self):
+        used = set()
+
+        def walk(node, is_rule):
+            if isinstance(node, list):
+                for item in node:
+                    walk(item, is_rule)
+            elif isinstance(node, dict):
+                for key, item in node.items():
+                    if is_rule:
+                        used.add(key)
+                    # The names under properties and $defs are spec keys, not keywords.
+                    walk(item, not (is_rule and key in ("properties", "$defs")))
+
+        walk(self.schema, True)
+        self.assertEqual(used - KEYWORDS, set())
+
+    def test_a_custom_mark_fits_the_schema(self):
+        s = dict(spec(), hero={"headline": "Hello", "mark": art.MARKS["prism"]})
+        self.assertEqual(faults(s, self.schema, self.schema), [])
+
+
+class Site(unittest.TestCase):
+    def test_the_project_page_carries_the_committed_examples(self):
+        # docs/ is what the project page serves; `make site` copies the built examples into it.
+        # This compares committed copies with committed examples. The gate's `site-fresh` step
+        # compares the HTML with a fresh build.
+        root = os.path.join(HERE, "..")
+        docs = os.path.join(root, "docs")
+        names = sorted(n for n in os.listdir(os.path.join(docs, "examples"))
+                       if os.path.isdir(os.path.join(docs, "examples", n)))
+        self.assertEqual(names, ["checkin", "export"])
+        with open(os.path.join(docs, "index.html"), encoding="utf-8") as f:
+            page = f.read()
+        for name in names:
+            for part in ("index.html", os.path.join("images", "hero.gif"), os.path.join("images", "mark.png")):
+                with open(os.path.join(docs, "examples", name, part), "rb") as f:
+                    shown = f.read()
+                with open(os.path.join(EXAMPLES, name, "out", part), "rb") as f:
+                    self.assertEqual(shown, f.read(), "%s/%s is stale: run make site" % (name, part))
+            self.assertIn('href="examples/%s/index.html" data-example="%s"' % (name, name), page)
+        with open(os.path.join(docs, "mark.svg"), "rb") as f:
+            shown = f.read()
+        with open(os.path.join(root, "brand", "mark.svg"), "rb") as f:
+            self.assertEqual(shown, f.read(), "docs/mark.svg is stale: run make site")
 
 
 if __name__ == "__main__":

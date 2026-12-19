@@ -28,6 +28,11 @@ that sent it, with a mark that moves, and that still arrives whole in a real inb
 
 The mail comes from one JSON file, [`examples/checkin/mail.json`](./examples/checkin/mail.json), and `build`. The picture of it comes from `preview`.
 
+A second spec, [`examples/export/mail.json`](./examples/export/mail.json), gives the same layout to another product: its own
+colours, the `prism` mark and a card in the `ok` tone.
+
+<p align="center"><img src="./examples/export/out/preview.png" width="820" alt="A second example mail at desktop width and at phone width: a dark teal field, a green prism mark and the headline YOUR FILES ARE READY"></p>
+
 <!-- markframe:block:sec-quick-start:start -->
 <a id="quick-start"></a>
 <p align="center">
@@ -100,7 +105,7 @@ The mark hops twice, a band of light crosses it, two stars wink at its corner, a
 | Client | State |
 |---|---|
 | Gmail | Reported. A mail of this same construction, with a 186 KB animated hero embedded in the message, arrived and animated in a Gmail inbox, by its reader's account, December 2026. |
-| Chrome at 660 px and 375 px | Seen. This is what `preview` renders, and what the picture above shows. |
+| Chrome at 660 px and 375 px | Seen. This is what `preview` renders, and what the two pictures at the top show. |
 | Apple Mail, Outlook, Yahoo, others | Not tested. |
 | Dark mode recolouring in any client | Not tested. |
 | A client with no CSS gradients | Not tested. By design the cards sit on the flat field colour with a straight edge into the paper. |
@@ -128,6 +133,11 @@ If you test a client, open an issue or a pull request with a screenshot and this
   "data":    { "name": "Sam" }
 }
 ```
+
+[`mail.schema.json`](./mail.schema.json) describes every key. [`examples/checkin/mail.json`](./examples/checkin/mail.json) names it under
+`"$schema"`, which is how an editor that reads JSON Schema finds it. The schema refuses any key it does not know.
+`build` is looser: it refuses an unknown theme key, a colour that is not `#rrggbb`, a fourth card, an unknown tone,
+an unknown mark and a button link that is not http, https or mailto, and ignores other keys it does not read.
 
 - `mark` is a preset (`cube`, `prism`) or your own list of polygons on a 100-unit box. Use your project's own mark.
 - `cards` takes up to three. `tone` is `neutral`, `warn` or `ok`.
@@ -165,8 +175,15 @@ build, check, preview, send to yourself, then send.
 </p>
 <!-- markframe:block:sec-development:end -->
 
-`make check` runs the unit tests, then builds and checks the example. The design and what remains
+`make check` runs the unit tests, builds and checks the two examples, and compares the project page's
+copies of the mail HTML with that build. The design and what remains
 unproven are in [`docs/DESIGN.md`](./docs/DESIGN.md). See [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+
+The project page, with both examples shown live, is at [grassclaw.github.io/mailframe](https://grassclaw.github.io/mailframe/).
+
+Sibling tools: [markframe](https://github.com/grassclaw/markframe) frames this README, and
+[deckframe](https://github.com/grassclaw/deckframe) builds a presentation from Markdown or JSON as offline HTML,
+editable PowerPoint and PDF.
 
 MIT licensed.
 
