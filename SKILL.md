@@ -19,6 +19,7 @@ plain personal mail.
    Pick the hero's `scene` (`tide` or `banner`) and the `edge` under the cards (`straight` or `arc`) to suit the product.
 3. **Build.** `python3 -m mailframe build spec.json --out out`
 4. **Check.** `python3 -m mailframe check spec.json --out out`. A failed check is fixed, not explained away.
+   Put `--json` before the command when a program reads the result.
 5. **Look.** `python3 -m mailframe preview --out out`, then open `out/index.html` in a browser for the
    person who asked. A picture you took is your own check; it is not their review.
 6. **Send to yourself.** `python3 -m mailframe eml --out out --from ... --to ... --subject ...`, then send that one message to your own inbox

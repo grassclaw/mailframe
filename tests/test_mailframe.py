@@ -1,4 +1,6 @@
 import email
+import contextlib
+import io
 import json
 import os
 import re
@@ -9,7 +11,7 @@ from email import policy
 from PIL import Image
 
 from mailframe import art, check, eml, render
-from mailframe.__main__ import build
+from mailframe.__main__ import build, main
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPEC = os.path.join(HERE, "..", "examples", "welcome", "mail.json")
@@ -461,6 +463,99 @@ class Schema(unittest.TestCase):
     def test_a_custom_mark_fits_the_schema(self):
         s = dict(spec(), hero={"headline": "Hello", "mark": art.MARKS["prism"]})
         self.assertEqual(faults(s, self.schema, self.schema), [])
+
+
+
+class Json(unittest.TestCase):
+    def run_main(self, argv):
+        import contextlib
+        import io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            status = main(argv)
+        return status, json.loads(buf.getvalue())
+
+    def test_build_and_check_report_one_object_each(self):
+        with tempfile.TemporaryDirectory() as out:
+            status, built = self.run_main(["--json", "build", SPEC, "--out", out])
+            self.assertEqual((status, built["ok"], built["command"], built["tool"]), (0, True, "build", "mailframe"))
+            self.assertTrue(all(os.path.isfile(p) and os.path.isabs(p) for p in built["outputs"]))
+            self.assertEqual(len(built["outputs"]), 4)
+            status, checked = self.run_main(["--json", "check", SPEC, "--out", out])
+            self.assertEqual((status, checked["ok"], checked["errors"]), (0, True, []))
+            self.assertTrue(checked["contrast"])
+
+    def test_a_failure_is_reported_in_the_object_and_the_exit_status(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = os.path.join(tmp, "mail.json")
+            with open(bad, "w", encoding="utf-8") as f:
+                json.dump(dict(spec(), cards=[{}, {}, {}, {}]), f)
+            status, built = self.run_main(["--json", "build", bad, "--out", tmp])
+            self.assertEqual((status, built["ok"], built["outputs"]), (1, False, []))
+            self.assertIn("three at most", built["errors"][0])
+            status, checked = self.run_main(["--json", "check", SPEC, "--out", os.path.join(tmp, "empty")])
+            self.assertEqual((status, checked["ok"]), (1, False))
+            self.assertTrue(any("run build first" in e for e in checked["errors"]))
+
+    def test_every_failure_is_one_object(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            def write(name, text):
+                path = os.path.join(tmp, name)
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(text)
+                return path
+            cases = {
+                "a missing spec": ["build", os.path.join(tmp, "none.json"), "--out", tmp],
+                "a spec that is not JSON": ["build", write("a.json", "{"), "--out", tmp],
+                "a spec that is a list": ["check", write("b.json", "[1, 2]"), "--out", tmp],
+                "a misspelled theme key at check": ["check", write("c.json", json.dumps(dict(spec(), theme={"acent": "#000000"}))), "--out", tmp],
+                "cards of the wrong kind": ["build", write("d.json", json.dumps(dict(spec(), cards="x"))), "--out", tmp],
+                "data with no value": ["build", SPEC, "--out", tmp, "--data", "novalue"],
+                "a preview of nothing": ["preview", "--out", os.path.join(tmp, "none")],
+                "an eml of nothing": ["eml", "--out", os.path.join(tmp, "none"), "--from", "a@example.com",
+                                      "--to", "b@example.com", "--subject", "s"],
+            }
+            for name, argv in cases.items():
+                with self.subTest(name):
+                    status, got = self.run_main(["--json"] + argv)
+                    self.assertEqual((status, got["ok"], got["command"], got["outputs"]), (1, False, argv[0], []))
+                    self.assertTrue(got["errors"] and got["errors"][0])
+
+    def test_without_the_flag_a_failure_is_one_error_line_and_exit_1(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for argv, word in ((["build", os.path.join(tmp, "none.json"), "--out", tmp], "none.json"),
+                               (["preview", "--out", os.path.join(tmp, "none")], "run build first")):
+                out, err = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                    status = main(argv)
+                self.assertEqual((status, out.getvalue()), (1, ""))
+                self.assertTrue(err.getvalue().startswith("error: "))
+                self.assertEqual(err.getvalue().count("\n"), 1)
+                self.assertIn(word, err.getvalue())
+
+    def test_eml_reports_the_file_it_wrote(self):
+        with tempfile.TemporaryDirectory() as out:
+            self.run_main(["--json", "build", SPEC, "--out", out])
+            status, got = self.run_main(["--json", "eml", "--out", out, "--from", "a@example.com",
+                                         "--to", "b@example.com", "--subject", "s"])
+            self.assertEqual((status, got["ok"], got["command"]), (0, True, "eml"))
+            self.assertEqual(got["outputs"], [os.path.abspath(os.path.join(out, "mail.eml"))])
+            self.assertEqual(got["bytes"], os.path.getsize(got["outputs"][0]))
+
+    def test_preview_reports_the_picture(self):
+        from mailframe import __main__ as cli
+        seen = {}
+
+        def stand_in(out_dir, png, width=760, height=1500):
+            seen["args"] = (out_dir, png)
+            return png
+        real, cli.preview = cli.preview, stand_in
+        try:
+            status, got = self.run_main(["--json", "preview", "--out", "x"])
+        finally:
+            cli.preview = real
+        self.assertEqual((status, got["ok"], got["command"]), (0, True, "preview"))
+        self.assertEqual(got["outputs"], [os.path.abspath(os.path.join("x", "preview.png"))])
 
 
 class Site(unittest.TestCase):
