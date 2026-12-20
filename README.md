@@ -151,6 +151,17 @@ an unknown mark, scene or edge and a button link that is not http, https or mail
 - `theme` overrides any colour in [`mailframe/render.py`](./mailframe/render.py). A misspelled key is an error.
 - `fonts` may name `headline` and `label` font files. Without it the first suitable system font is used, so the headline looks different from one machine to the next.
 
+### Results a program can read
+
+`--json`, given before the command, reports what happened as one JSON object: `tool`, `version`, `command`, `ok`, `outputs`
+(absolute paths), `errors` and `warnings`, plus the hero's size after `build` and the contrast table after `check`.
+A command that fails prints the same object with `ok` false and the fault in `errors`. The exit status is 0 when it
+worked and 1 when it did not. Arguments the command line cannot read are the exception: they print a usage line and exit 2.
+
+```sh
+python3 -m mailframe --json build spec.json --out out
+```
+
 <!-- markframe:block:sec-agent-skill:start -->
 <a id="agent-skill"></a>
 <p align="center">

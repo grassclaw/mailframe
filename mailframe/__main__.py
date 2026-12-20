@@ -14,15 +14,30 @@ BROWSERS = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Ap
 
 
 def load(path):
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+    """The spec at path."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            spec = json.load(f)
+    except json.JSONDecodeError as err:
+        raise ValueError("%s is not JSON: %s" % (path, err))
+    if not isinstance(spec, dict):
+        raise ValueError("%s: a spec is a JSON object" % path)
+    return spec
+
+
+def result(command, ok, outputs=(), errors=(), warnings=(), **more):
+    """What a command did, in the shape every command reports with --json."""
+    out = {"tool": "mailframe", "version": __version__, "command": command, "ok": bool(ok),
+           "outputs": [os.path.abspath(p) for p in outputs], "errors": list(errors), "warnings": list(warnings)}
+    out.update(more)
+    return json.dumps(out, indent=2)
 
 
 def data_of(pairs):
     out = {}
     for item in pairs or []:
         if "=" not in item:
-            raise SystemExit("--data takes key=value, got %r" % item)
+            raise ValueError("--data takes key=value, got %r" % item)
         k, v = item.split("=", 1)
         out[k] = v
     return out
@@ -53,9 +68,11 @@ def browser():
 
 def preview(out_dir, png, phone=375):
     """One picture of the mail at desktop width and at phone width, taken with a headless browser."""
+    if not os.path.isfile(os.path.join(out_dir, "index.html")):
+        raise ValueError("no index.html in %s: run build first" % out_dir)
     exe = browser()
     if not exe:
-        raise SystemExit("preview needs Chrome or Chromium on this machine")
+        raise ValueError("preview needs Chrome or Chromium on this machine")
     page = "file://" + os.path.abspath(os.path.join(out_dir, "index.html"))
     with tempfile.TemporaryDirectory() as tmp:
         wrap = os.path.join(tmp, "wrap.html")
@@ -66,13 +83,32 @@ def preview(out_dir, png, phone=375):
                         "--window-size=%d,860" % (670 + phone), "--screenshot=" + os.path.abspath(png), "file://" + wrap],
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
     if not os.path.isfile(png):
-        raise SystemExit("the browser wrote no picture")
+        raise ValueError("the browser wrote no picture")
     return png
 
 
 def main(argv=None):
+    """Run one command. 0 when it worked, 1 when it did not, 2 when the arguments were wrong."""
+    a = arguments(argv)
+    try:
+        return run(a)
+    except (ValueError, OSError) as err:
+        fault = str(err)
+    except Exception as err:  # a spec whose parts are the wrong kind of value ends here
+        if not a.json:
+            raise
+        fault = "%s: %s" % (type(err).__name__, err)
+    if a.json:
+        print(result(a.cmd, False, errors=[fault]))
+    else:
+        print("error: %s" % fault, file=sys.stderr)
+    return 1
+
+
+def arguments(argv=None):
     p = argparse.ArgumentParser(prog="mailframe", description="Build an HTML mail with an animated hero that survives real mail clients.")
     p.add_argument("--version", action="version", version=__version__)
+    p.add_argument("--json", action="store_true", help="report the result as one JSON object")
     sub = p.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build", help="draw the hero and write index.html")
     b.add_argument("spec")
@@ -90,28 +126,36 @@ def main(argv=None):
     e.add_argument("--to", required=True)
     e.add_argument("--subject", required=True)
     e.add_argument("--file", default=None)
-    a = p.parse_args(argv)
+    return p.parse_args(argv)
 
+
+def run(a):
     if a.cmd == "build":
-        try:
-            s = build(load(a.spec), a.out, data_of(a.data))
-        except (ValueError, FileNotFoundError) as err:
-            print("error: %s" % err, file=sys.stderr)
-            return 1
+        s = build(load(a.spec), a.out, data_of(a.data))
+        if a.json:
+            print(result("build", True, [os.path.join(a.out, n) for n in ("index.html", "mail.txt", "images/hero.gif", "images/mark.png")], hero=s))
+            return 0
         print("hero.gif  %d bytes, %d frames, %.1f s loop, %dx%d" % (s["bytes"], s["frames"], s["ms"] / 1000.0, s["width"], s["height"]))
         print("wrote     %s" % os.path.join(a.out, "index.html"))
         return 0
     if a.cmd == "check":
-        lines, status = checks.report(load(a.spec), a.out)
+        spec = load(a.spec)
+        if a.json:
+            errors, warnings, rows = checks.check(spec, a.out)
+            print(result("check", not errors, errors=errors, warnings=warnings,
+                         contrast=[{"text": w, "colour": fg, "on": bg, "worst": round(min(r), 2)} for w, fg, bg, r in rows]))
+            return 1 if errors else 0
+        lines, status = checks.report(spec, a.out)
         print("\n".join(lines))
         return status
     if a.cmd == "preview":
-        print(preview(a.out, a.png or os.path.join(a.out, "preview.png")))
+        png = preview(a.out, a.png or os.path.join(a.out, "preview.png"))
+        print(result("preview", True, [png]) if a.json else png)
         return 0
     if a.cmd == "eml":
         path = a.file or os.path.join(a.out, "mail.eml")
         size = eml.write(a.out, path, a.sender, a.to, a.subject)
-        print("%s  %d bytes" % (path, size))
+        print(result("eml", True, [path], bytes=size) if a.json else "%s  %d bytes" % (path, size))
         return 0
     return 2
 
