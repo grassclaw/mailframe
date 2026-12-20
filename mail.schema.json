@@ -10,6 +10,10 @@
       "type": "string",
       "description": "The address of this schema, for editors."
     },
+    "brand": {
+      "type": "string",
+      "description": "Path to a brand file (brand.schema.json), from this spec's folder. It gives the theme, the mark and the fonts this spec leaves out."
+    },
     "preheader": {
       "type": "string",
       "description": "The inbox preview line. Hidden in the mail itself."

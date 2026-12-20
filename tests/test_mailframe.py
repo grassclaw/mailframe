@@ -10,8 +10,8 @@ from email import policy
 
 from PIL import Image
 
-from mailframe import art, check, eml, render
-from mailframe.__main__ import build, main
+from mailframe import art, brand, check, eml, render
+from mailframe.__main__ import build, load, main
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPEC = os.path.join(HERE, "..", "examples", "welcome", "mail.json")
@@ -465,6 +465,196 @@ class Schema(unittest.TestCase):
         self.assertEqual(faults(s, self.schema, self.schema), [])
 
 
+BRAND_SCHEMA = os.path.join(HERE, "..", "brand.schema.json")
+BRANDED = os.path.join(EXAMPLES, "branded")
+
+
+def brand_doc():
+    with open(os.path.join(BRANDED, "brand.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+class Brand(unittest.TestCase):
+    def setUp(self):
+        with open(BRAND_SCHEMA, encoding="utf-8") as f:
+            self.schema = json.load(f)
+
+    def test_the_example_brand_fits_the_schema_and_the_reader(self):
+        self.assertEqual(faults(brand_doc(), self.schema, self.schema), [])
+        brand.validate(brand_doc())
+
+    def test_the_brand_gives_every_theme_colour_and_nothing_else(self):
+        theme = brand.theme(brand_doc())
+        self.assertEqual(set(theme), set(render.THEME))
+        for key, value in theme.items():
+            self.assertRegex(value, render.COLOUR.pattern, key)
+
+    def test_a_mail_with_no_theme_of_its_own_builds_and_passes_the_check(self):
+        path = os.path.join(BRANDED, "mail.json")
+        s = load(path)
+        self.assertNotIn("theme", spec(path))
+        self.assertEqual(s["theme"]["accent"], brand_doc()["colors"]["primary"])
+        with tempfile.TemporaryDirectory() as out:
+            build(s, out)
+            errors, _, rows = check.check(s, out)
+            self.assertEqual(errors, [])
+            self.assertTrue(rows)
+
+    def test_what_the_spec_sets_wins_over_the_brand(self):
+        doc = brand_doc()
+        s = brand.apply({"theme": {"accent": "#112233"}, "hero": {"mark": "prism"}}, doc)
+        self.assertEqual(s["theme"]["accent"], "#112233")
+        self.assertEqual(s["theme"]["field"], doc["colors"]["ink"])
+        self.assertEqual(s["hero"]["mark"], "prism")
+
+    def test_the_brands_mark_is_drawn_when_the_spec_names_none(self):
+        doc = brand_doc()
+        self.assertEqual(brand.apply({"hero": {"headline": "Hello"}}, doc)["hero"]["mark"], doc["mark"]["shapes"])
+        self.assertNotIn("hero", brand.apply({}, dict(doc, mark={"svg": "mark.svg"})))
+
+    def test_a_font_file_is_read_from_the_brands_folder(self):
+        doc = dict(brand_doc(), fonts={"display": {"file": "fonts/Head.ttf"}, "body": {"file": "fonts/Body.ttf"}})
+        fonts = brand.apply({}, doc, os.path.join("some", "where"))["fonts"]
+        self.assertEqual(fonts, {"headline": os.path.join("some", "where", "fonts", "Head.ttf"),
+                                 "label": os.path.join("some", "where", "fonts", "Body.ttf")})
+        self.assertEqual(brand.apply({"fonts": {"headline": "mine.ttf"}}, doc, "x")["fonts"]["headline"], "mine.ttf")
+
+    def test_the_schema_and_the_reader_both_refuse_these(self):
+        base = brand_doc()
+        for change, word in ((dict(base, brand=2), "is not one of"),
+                             (dict(base, colors={"primary": "#f2b632", "ink": "#14212b"}), "paper is missing"),
+                             (dict(base, colors=dict(base["colors"], primary="gold")), "does not match"),
+                             (dict(base, colors=dict(base["colors"], tertiary="#000000")), "unknown key tertiary"),
+                             (dict(base, colour="#000000"), "unknown key colour"),
+                             (dict(base, mark={"shapes": [{"points": [[0, 0], [1, 1]]}]}), "2 items"),
+                             ({"brand": 1, "colors": base["colors"]}, "name is missing")):
+            found = faults(change, self.schema, self.schema, "brand")
+            self.assertTrue(any(word in f for f in found), (change, found))
+            with self.assertRaises(ValueError, msg=change):
+                brand.validate(change)
+
+    def test_ink_lighter_than_paper_is_refused(self):
+        doc = dict(brand_doc(), colors={"primary": "#f2b632", "ink": "#f5f3ee", "paper": "#14212b"})
+        with self.assertRaisesRegex(ValueError, "darker"):
+            brand.validate(doc)
+
+    def test_a_preset_name_is_not_a_brands_mark(self):
+        with self.assertRaisesRegex(ValueError, "list of shapes"):
+            brand.validate(dict(brand_doc(), mark={"shapes": "cube"}))
+
+    def test_the_brand_schema_uses_only_keywords_the_test_validator_reads(self):
+        used = set()
+
+        def walk(node, is_rule):
+            if isinstance(node, list):
+                for item in node:
+                    walk(item, is_rule)
+            elif isinstance(node, dict):
+                for key, item in node.items():
+                    if is_rule:
+                        used.add(key)
+                    walk(item, not (is_rule and key in ("properties", "$defs")))
+
+        walk(self.schema, True)
+        self.assertEqual(used - KEYWORDS, set())
+
+    def test_a_brand_given_on_the_command_line_wins_over_the_specs_own(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            other = os.path.join(tmp, "other.json")
+            with open(other, "w", encoding="utf-8") as f:
+                json.dump(dict(brand_doc(), colors={"primary": "#66ccff", "ink": "#101820", "paper": "#f4f6f8"}), f)
+            self.assertEqual(load(os.path.join(BRANDED, "mail.json"), other)["theme"]["accent"], "#66ccff")
+
+    def test_the_reader_refuses_what_the_schema_refuses_inside_mark_fonts_and_voice(self):
+        cases = [("mark", "cube"), ("mark", None), ("mark", {"shapes": [1]}), ("mark", {"shapes": {}}),
+                 ("mark", {"shapes": []}), ("mark", {"svg": 5}), ("mark", {"colour": "#000000"}),
+                 ("mark", {"shapes": [{"points": [[0, 0], [1, 0], [1, 1]], "stroke": 1}]}),
+                 ("mark", {"shapes": [{"points": [[0, 0, 0], [1, 0, 0], [1, 1, 0]]}]}),
+                 ("mark", {"shapes": [{"points": [["0", "0"], [1, 0], [1, 1]]}]}),
+                 ("fonts", "Inter"), ("fonts", None), ("fonts", {"heading": {"family": "Inter"}}),
+                 ("fonts", {"display": "a.ttf"}), ("fonts", {"display": {"file": 5}}),
+                 ("fonts", {"display": {"path": "a.ttf"}}),
+                 ("voice", "plain"), ("voice", {"mail": 5}), ("$schema", 5), ("name", "  "), ("mark", {"svg": " "}),
+                 ("mark", []), ("voice", ["x"])]
+        for key, value in cases:
+            doc = dict(brand_doc(), **{key: value})
+            with self.subTest(key=key, value=value):
+                self.assertTrue(faults(doc, self.schema, self.schema, "brand"), "the schema let it through")
+                with self.assertRaises(ValueError):
+                    brand.validate(doc)
+
+    def test_the_command_line_brand_reaches_build_and_check(self):
+        # welcome names no brand; only --brand can make the built colours the example brand's
+        primary = brand_doc()["colors"]["primary"]
+        with tempfile.TemporaryDirectory() as tmp:
+            bare = os.path.join(tmp, "mail.json")
+            with open(bare, "w", encoding="utf-8") as f:
+                json.dump({k: v for k, v in spec().items() if k not in ("theme", "fonts")}, f)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(["build", bare, "--out", tmp, "--brand", os.path.join(BRANDED, "brand.json")]), 0)
+            with open(os.path.join(tmp, "index.html"), encoding="utf-8") as f:
+                page = f.read()
+            self.assertIn(primary, page)
+            self.assertNotIn(render.THEME["accent"], page)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(["check", bare, "--out", tmp, "--brand", os.path.join(BRANDED, "brand.json")]), 0)
+
+    def test_load_reads_a_font_file_from_the_brands_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            os.mkdir(os.path.join(tmp, "kit"))
+            doc = dict(brand_doc(), fonts={"display": {"family": "X", "file": "x.ttf"}})
+            with open(os.path.join(tmp, "kit", "brand.json"), "w", encoding="utf-8") as f:
+                json.dump(doc, f)
+            with open(os.path.join(tmp, "mail.json"), "w", encoding="utf-8") as f:
+                json.dump({"brand": "kit/brand.json"}, f)
+            got = load(os.path.join(tmp, "mail.json"))
+            self.assertEqual(got["fonts"]["headline"], os.path.join(os.path.abspath(tmp), "kit", "x.ttf"))
+
+    def test_ink_equal_to_paper_and_a_version_that_is_true_are_refused(self):
+        with self.assertRaises(ValueError):
+            brand.validate(dict(brand_doc(), colors={"primary": "#f2b632", "ink": "#808080", "paper": "#808080"}))
+        with self.assertRaises(ValueError):
+            brand.validate(dict(brand_doc(), brand=True))
+        with self.assertRaises(ValueError):
+            brand.validate(dict(brand_doc(), mark={"shapes": [{"points": [[0, 0], [1, 0], [1, 1]], "fill": "#aabbcc\n"}]}))
+
+    def test_ink_and_paper_are_ordered_by_relative_luminance(self):
+        # the two orderings differ for these pairs; relative luminance is the one every reader uses
+        fine = dict(brand_doc(), colors={"primary": "#f2b632", "ink": "#718191", "paper": "#e032cd"})
+        brand.validate(fine)
+        other = dict(brand_doc(), colors={"primary": "#f2b632", "ink": "#d81e68", "paper": "#6133fb"})
+        with self.assertRaises(ValueError):
+            brand.validate(other)
+        with self.assertRaises(ValueError):
+            brand.validate(dict(brand_doc(), colors={"primary": "#f2b632\n", "ink": "#14212b", "paper": "#f5f3ee"}))
+
+    def test_a_brand_path_in_a_spec_that_is_empty_or_absolute_is_refused(self):
+        good = os.path.join(BRANDED, "brand.json")
+        for value in ("", " ", 0, False, [], os.path.abspath(good)):
+            with self.assertRaises(ValueError):
+                brand.load({"brand": value}, SPEC, None)
+            with self.assertRaises(ValueError):       # the command line's brand does not excuse it
+                brand.load({"brand": value}, SPEC, good)
+
+    def test_a_brand_file_is_a_regular_file_of_at_most_a_megabyte(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError, "not a file"):
+                brand.load({}, SPEC, tmp)
+            with self.assertRaisesRegex(ValueError, "not a file"):
+                brand.load({}, SPEC, os.devnull)
+            big = os.path.join(tmp, "big.json")
+            with open(big, "w", encoding="utf-8") as f:
+                f.write(json.dumps(brand_doc()) + " " * brand.LIMIT)
+            with self.assertRaisesRegex(ValueError, "larger than 1 MB"):
+                brand.load({}, SPEC, big)
+            marked = os.path.join(tmp, "bom.json")
+            with open(marked, "w", encoding="utf-8-sig") as f:
+                json.dump(brand_doc(), f)
+            self.assertIn("theme", brand.load({}, SPEC, marked))
+
+    def test_a_spec_with_no_brand_is_left_as_it_was(self):
+        self.assertEqual(load(SPEC), spec())
+
 
 class Json(unittest.TestCase):
     def run_main(self, argv):
@@ -510,6 +700,9 @@ class Json(unittest.TestCase):
                 "a spec that is a list": ["check", write("b.json", "[1, 2]"), "--out", tmp],
                 "a misspelled theme key at check": ["check", write("c.json", json.dumps(dict(spec(), theme={"acent": "#000000"}))), "--out", tmp],
                 "cards of the wrong kind": ["build", write("d.json", json.dumps(dict(spec(), cards="x"))), "--out", tmp],
+                "a brand that is a folder": ["build", SPEC, "--out", tmp, "--brand", tmp],
+                "a theme that is text, with a brand": ["build", write("e.json", json.dumps(dict(spec(), theme="dark"))), "--out", tmp,
+                                                       "--brand", os.path.join(BRANDED, "brand.json")],
                 "data with no value": ["build", SPEC, "--out", tmp, "--data", "novalue"],
                 "a preview of nothing": ["preview", "--out", os.path.join(tmp, "none")],
                 "an eml of nothing": ["eml", "--out", os.path.join(tmp, "none"), "--from", "a@example.com",

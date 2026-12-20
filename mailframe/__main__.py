@@ -7,14 +7,14 @@ import subprocess
 import sys
 import tempfile
 
-from . import __version__, art, check as checks, eml, render
+from . import __version__, art, brand, check as checks, eml, render
 
 BROWSERS = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium",
             "google-chrome", "google-chrome-stable", "chromium", "chromium-browser"]
 
 
-def load(path):
-    """The spec at path."""
+def load(path, brand_path=None):
+    """The spec at path, laid over the brand it names or the one given on the command line."""
     try:
         with open(path, encoding="utf-8") as f:
             spec = json.load(f)
@@ -22,7 +22,7 @@ def load(path):
         raise ValueError("%s is not JSON: %s" % (path, err))
     if not isinstance(spec, dict):
         raise ValueError("%s: a spec is a JSON object" % path)
-    return spec
+    return brand.load(spec, path, brand_path)
 
 
 def result(command, ok, outputs=(), errors=(), warnings=(), **more):
@@ -114,9 +114,11 @@ def arguments(argv=None):
     b.add_argument("spec")
     b.add_argument("--out", default="out")
     b.add_argument("--data", action="append", metavar="key=value", help="fill {{key}}; repeat for more")
+    b.add_argument("--brand", default=None, help="a brand file; it wins over the one the spec names")
     c = sub.add_parser("check", help="contrast for four kinds of colour vision, size, images, structure")
     c.add_argument("spec")
     c.add_argument("--out", default="out")
+    c.add_argument("--brand", default=None, help="the brand file the mail was built with")
     v = sub.add_parser("preview", help="a picture of the built mail at desktop and phone width")
     v.add_argument("--out", default="out")
     v.add_argument("--png", default=None)
@@ -131,7 +133,7 @@ def arguments(argv=None):
 
 def run(a):
     if a.cmd == "build":
-        s = build(load(a.spec), a.out, data_of(a.data))
+        s = build(load(a.spec, a.brand), a.out, data_of(a.data))
         if a.json:
             print(result("build", True, [os.path.join(a.out, n) for n in ("index.html", "mail.txt", "images/hero.gif", "images/mark.png")], hero=s))
             return 0
@@ -139,7 +141,7 @@ def run(a):
         print("wrote     %s" % os.path.join(a.out, "index.html"))
         return 0
     if a.cmd == "check":
-        spec = load(a.spec)
+        spec = load(a.spec, a.brand)
         if a.json:
             errors, warnings, rows = checks.check(spec, a.out)
             print(result("check", not errors, errors=errors, warnings=warnings,

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grassclaw/mailframe/main/mail.schema.json",
+  "brand": "brand.json",
+  "preheader": "Your bike is due for its spring service. Pick a morning and we will have it back by five.",
+  "topbar": {
+    "wordmark": "Tarnbeck Cycles",
+    "initials": "{{initials}}"
+  },
+  "hero": {
+    "eyebrow": "Service reminder",
+    "headline": "Ready for spring",
+    "scene": "banner"
+  },
+  "line": {
+    "lead": "Hi {{name}},",
+    "text": "your {{bike}} was last in the workshop on {{last}}. It is due for a service before the season starts."
+  },
+  "cards": [
+    {
+      "label": "Bike",
+      "value": "{{bike}}"
+    },
+    {
+      "label": "Last service",
+      "value": "{{last}}"
+    },
+    {
+      "label": "Brake pads",
+      "value": "Check soon",
+      "tone": "warn"
+    }
+  ],
+  "panel": {
+    "heading": "Book a morning drop-off",
+    "body": "Leave the bike with us before ten and it is ready by five the same day. The spring service covers gears, brakes, cables and a full clean.",
+    "button": {
+      "label": "Pick a morning",
+      "href": "https://example.com/book"
+    },
+    "aside": [
+      "as {{email}}",
+      "about a minute"
+    ]
+  },
+  "note": {
+    "lead": "Sold the bike?",
+    "text": "Reply to this email and we will stop the reminders."
+  },
+  "footer": "You are getting this because your bike was serviced at Tarnbeck Cycles.",
+  "data": {
+    "name": "Robin",
+    "initials": "RA",
+    "email": "robin@example.com",
+    "bike": "Grey town bike",
+    "last": "14 April"
+  }
+}
