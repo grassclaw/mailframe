@@ -2,7 +2,7 @@
 
 **What it is:** a generator, a checker and an agent skill for HTML mail with an animated hero.
 **Audience:** people and agents who send product mail and want it to look like the product.
-**Version:** 0.2.0, 2026-12-19. **Review state:** one independent read before the first push; its findings are in section 3. Facts below are marked
+**Version:** 0.3.0, 2026-12-20. **Review state:** one independent read before the first push; its findings are in section 3. Facts below are marked
 seen (with the command or observation), reported (with the source) or inferred.
 
 ## 1. Context
@@ -43,6 +43,8 @@ Assumptions challenged while building, and by one independent read before the fi
 ## 4. Architecture
 
 ```
+brand.json ─► brand.load (theme, mark and fonts under the spec's own)
+      │
 mail.json ──► render.theme_of ──► art.hero_gif ──► out/images/hero.gif
                     │             art.mark_png ──► out/images/mark.png
                     ├────────────► render.build_html ──► out/index.html
@@ -65,6 +67,12 @@ out/ ──► preview (headless Chrome or Chromium) ──► out/preview.png
   Fernandes (2009) matrices for protanopia, deuteranopia and tritanopia. It fails on contrast under
   4.5:1, HTML over 102 KB, a background image, a script or style block, a missing image, an image
   without `alt`, or a missing charset line. It warns on a missing preheader and unfilled placeholders.
+- **brand.py** reads a brand file and lays the spec over it before anything else sees the spec. The theme is
+  mixed from four colours: `ink` is the dark field, `paper` the light ground and the text on the field, `primary` the
+  accent and the warn tone, `secondary` the second glow. Intermediate tones are fixed mixes of those, except that the
+  darkest bar and the lightest panel are mixed with black and white and the ok tone is one fixed green. A brand with an
+  unknown key at any level (`voice` alone takes any name), a missing or malformed colour, `ink` no darker than `paper`, or a version other than 1 is refused.
+  The brand's colours go through the same contrast check as any other theme.
 - **eml.py** rewrites local `<img>` sources to `cid:` and adds each file as a related part. A file
   named in the HTML and missing on disk is an error, not a silent gap.
 - **Failure behaviour:** `render.validate` runs before anything is drawn. An unknown theme key, a
@@ -79,7 +87,7 @@ out/ ──► preview (headless Chrome or Chromium) ──► out/preview.png
 One repository. `mailframe/` is the package; `mail.schema.json` describes the spec, and a test holds
 it to the renderer's own theme keys, tones, marks, scenes and edges; `examples/welcome/` is the
 fixture the README shows first and the tests build, `examples/release/` and `examples/export/` are two
-more specs with their own themes, marks, scene and edge, and the gate builds all three; `tests/` is the unit suite; `docs/index.html` is the project page, which
+more specs with their own themes, marks, scene and edge, `examples/branded/` takes every colour from the brand file beside it, and the gate builds all four; `brand.schema.json` describes a brand file and `mailframe/brand.py` reads one; `tests/` is the unit suite; `docs/index.html` is the project page, which
 shows the built examples copied in by `make site`; `SKILL.md` is the agent skill. Pillow is the only dependency.
 
 ## 7. Build roadmap
@@ -89,8 +97,9 @@ shows the built examples copied in by `make site`; `SKILL.md` is the agent skill
 | 0.1 One layout, built and checked | `make check` passes from a fresh clone; the example renders at desktop and phone width | done (seen: `make check`, `make preview`) |
 | 0.2 Client evidence | Screenshots of the example in Gmail, Apple Mail and Outlook, with dark mode, added to the README table | not started |
 | 0.25 Two hero scenes | `tide` and `banner`, each held to the frame rules by a test; straight or arched edge | done (seen: `make check`, 2026-12-19) |
-| 0.3 More layouts | A release note and a digest layout, each with a fixture | not started |
-| 0.4 Bundled open headline font | The same headline on every machine | not started |
+| 0.3 One brand file | A spec with no colour of its own builds from a brand file and passes the check | done (seen: `make check`, 2026-12-20) |
+| 0.4 More layouts | A release note and a digest layout, each with a fixture | not started |
+| 0.5 Bundled open headline font | The same headline on every machine | not started |
 
 ## 8. Risks and mitigations
 
@@ -98,7 +107,7 @@ shows the built examples copied in by `make site`; `SKILL.md` is the agent skill
 |---|---|---|---|
 | A client draws no CSS gradient | Inferred from mail-client documentation; not tested | Flat field colour behind the edge | Slice 0.2 |
 | A client recolours the mail in dark mode | Not tested | None yet | Slice 0.2 |
-| The headline differs by machine | Seen: font lookup falls back through a list | `fonts.headline` names a file | Slice 0.4 |
+| The headline differs by machine | Seen: font lookup falls back through a list | `fonts.headline` names a file | Slice 0.5 |
 | The colour-blind matrices misjudge a pair | The matrices are a model | 4.5:1 is required in every view, not only the modelled ones | A reader study is out of scope |
 
 ## 9. Verification
@@ -115,7 +124,16 @@ shows the built examples copied in by `make site`; `SKILL.md` is the agent skill
   (`tide`, `banner`), a straight or arched edge under the cards, a shape colour of its own, and three examples for
   made-up products. `make check`: 51 unit tests, three examples built and checked (seen passing, macOS, Python 3.11). A spec with no
   `edge` now gets the straight line where it used to get the arc, so the version moves to 0.2.0.
-- Not verified: any mail client other than the report in the README.
+- 2026-12-20: the brand file. `mailframe/brand.py` reads one description of a brand (`brand.schema.json`: name, four colours,
+  mark, fonts, voice) and mixes the theme from the colours; the spec's own keys win. `--json` reports each
+  command's result as one object, a failure included. A fourth example, `examples/branded`, sets no colour of its own.
+  An independent read before the push found that several
+  failures printed a traceback where `--json` promised an object, and that the reader let through brand files the schema
+  refuses. Every command fails through one path;
+  the reader refuses what the schema refuses, held by a test over such files. A second read, of a sibling tool, found a spec could name any file as its brand:
+  the path is now relative, and the file a regular one of at most 1 MB. `make check`: 76 unit
+  tests, four examples built and checked (seen passing, macOS, Python 3.11). The version moves to 0.3.0.
+- Not verified: any mail client other than the report in the README. The branded example has not been sent to one.
 
 ## 10. Prerequisites and decisions
 

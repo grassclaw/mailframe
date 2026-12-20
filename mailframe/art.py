@@ -283,7 +283,7 @@ def resolve_mark(mark):
         raise ValueError("a custom mark is a list of shapes, each with at least three points")
     for shape in mark:
         fill = shape.get("fill", "accent")
-        if fill not in ("accent", "light", "dark") and not (isinstance(fill, str) and HEX.match(fill)):
+        if fill not in ("accent", "light", "dark") and not (isinstance(fill, str) and HEX.fullmatch(fill)):
             raise ValueError("a shape's fill is accent, light, dark or a colour like #1a2b3c, got %r" % (fill,))
         alpha = shape.get("alpha", 1)
         if isinstance(alpha, bool) or not isinstance(alpha, (int, float)) or not 0 <= alpha <= 1:

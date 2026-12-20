@@ -1,6 +1,6 @@
 .PHONY: check test example preview site site-fresh
 
-# The gate: unit tests, build and check the three examples, then hold the project page's
+# The gate: unit tests, build and check the four examples, then hold the project page's
 # copies of the mail HTML to what was just built.
 check: test example site-fresh
 
@@ -8,14 +8,14 @@ test:
 	python3 -m unittest discover -s tests -v
 
 example:
-	for name in welcome release export; do \
+	for name in welcome release export branded; do \
 		python3 -m mailframe build examples/$$name/mail.json --out examples/$$name/out || exit 1; \
 		python3 -m mailframe check examples/$$name/mail.json --out examples/$$name/out || exit 1; \
 	done
 
 # Needs Chrome or Chromium on the machine.
 preview:
-	for name in welcome release export; do python3 -m mailframe preview --out examples/$$name/out || exit 1; done
+	for name in welcome release export branded; do python3 -m mailframe preview --out examples/$$name/out || exit 1; done
 
 # The project page in docs/ shows the built examples themselves. Copy them in after a build.
 site: example

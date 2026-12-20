@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mailframe"
-version = "0.2.0"
+version = "0.3.0"
 description = "HTML mail with an animated hero that survives real mail clients: generator, checks and agent skill."
 readme = "README.md"
 license = { file = "LICENSE" }

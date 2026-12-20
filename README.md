@@ -141,7 +141,7 @@ If you test a client, open an issue or a pull request with a screenshot and this
 [`mail.schema.json`](./mail.schema.json) describes every key. [`examples/welcome/mail.json`](./examples/welcome/mail.json) names it under
 `"$schema"`, which is how an editor that reads JSON Schema finds it. The schema refuses any key it does not know.
 `build` is looser: it refuses an unknown theme key, a colour that is not `#rrggbb`, a fourth card, an unknown tone,
-an unknown mark, scene or edge and a button link that is not http, https or mailto, and ignores other keys it does not read.
+an unknown mark, scene or edge, a button link that is not http, https or mailto and a brand file it cannot read, and ignores other keys it does not read.
 
 - `scene` lays out the hero: `tide` puts the mark in the middle over lines of swell with the words under it; `banner` puts the mark at the left over a field of dots with the words beside it.
 - `mark` is a preset (`cube`, `kite`, `prism`) or your own list of polygons on a 100-unit box. A polygon's `fill` is `accent`, `light`, `dark` or a colour of its own such as `#3366cc`. Use your project's own mark.
@@ -150,6 +150,29 @@ an unknown mark, scene or edge and a button link that is not http, https or mail
 - `panel.button.href` starts with `https://`, `http://` or `mailto:`.
 - `theme` overrides any colour in [`mailframe/render.py`](./mailframe/render.py). A misspelled key is an error.
 - `fonts` may name `headline` and `label` font files. Without it the first suitable system font is used, so the headline looks different from one machine to the next.
+- `brand` names a brand file, described next.
+
+### One brand file
+
+A brand file holds a brand once: its name, four colours (`primary`, `ink`, `paper` and an optional `secondary`), its mark,
+its fonts and its voice. [`brand.schema.json`](./brand.schema.json) describes it, and
+[`examples/branded`](./examples/branded) is a mail whose spec sets no colour of its own.
+
+```sh
+python3 -m mailframe build examples/branded/mail.json --out out                    # the spec names its brand file
+python3 -m mailframe build spec.json --brand brand.json --out out                  # or name one here; this one wins
+python3 -m mailframe check spec.json --brand brand.json --out out                  # check it the way it was built
+```
+
+mailframe mixes its theme from the brand's colours, with black and white for the darkest bar and the lightest panel and
+one fixed green for the `ok` tone. It draws the brand's `mark.shapes` when the spec names no mark, and takes the `display`
+and `mono` (or `body`) font files for the hero. Whatever the spec sets itself wins over the brand.
+`ink` must be darker than `paper`, and a key the brand file's schema does not know is refused.
+The `brand` a spec names is a relative path from the spec's folder; it may point above that folder, since one brand file
+serves several projects. A brand file is a regular file of at most 1 MB. An error about a brand file can quote the
+value it refused, so build only specs you trust to name the file. A brand's colours are not excused from the contrast check: `check` judges the
+mail they produce, and a failing pair is fixed with a `theme` key in the spec. mailframe does not read `mark.svg` or `voice`;
+they are in the file for tools that do.
 
 ### Results a program can read
 
@@ -192,11 +215,11 @@ build, check, preview, send to yourself, then send.
 </p>
 <!-- markframe:block:sec-development:end -->
 
-`make check` runs the unit tests, builds and checks the three examples, and compares the project page's
+`make check` runs the unit tests, builds and checks the four examples, and compares the project page's
 copies of the mail HTML with that build. The design and what remains
 unproven are in [`docs/DESIGN.md`](./docs/DESIGN.md). See [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 
-The project page, with all three examples shown live, is at [grassclaw.github.io/mailframe](https://grassclaw.github.io/mailframe/).
+The project page, with three of the examples shown live, is at [grassclaw.github.io/mailframe](https://grassclaw.github.io/mailframe/).
 
 Sibling tools: [markframe](https://github.com/grassclaw/markframe) frames this README, and
 [deckframe](https://github.com/grassclaw/deckframe) builds a presentation from Markdown or JSON as offline HTML,

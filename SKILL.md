@@ -12,13 +12,15 @@ plain personal mail.
 
 1. **Find the product's real look first.** Read its stylesheet, tokens or site. Take the field colour,
    the accent, the paper colour, the text colours and the mark from there. Do not invent a brand, and
-   do not copy another product's logo.
+   do not copy another product's logo. If the product has a brand file (`brand.schema.json`), name it
+   under `"brand"` in the spec or pass `--brand`, and set a `theme` key only where the check asks for one.
 2. **Write the spec.** Copy `examples/welcome/mail.json`; `mail.schema.json` lists every key it may
    hold. One mail has one ask: one panel, one button.
    Cards hold facts the reader can check (a date, a count, a deadline), three at most.
    Pick the hero's `scene` (`tide` or `banner`) and the `edge` under the cards (`straight` or `arc`) to suit the product.
 3. **Build.** `python3 -m mailframe build spec.json --out out`
-4. **Check.** `python3 -m mailframe check spec.json --out out`. A failed check is fixed, not explained away.
+4. **Check.** `python3 -m mailframe check spec.json --out out`, with the same `--brand` the build had if it had one.
+   A failed check is fixed, not explained away.
    Put `--json` before the command when a program reads the result.
 5. **Look.** `python3 -m mailframe preview --out out`, then open `out/index.html` in a browser for the
    person who asked. A picture you took is your own check; it is not their review.
