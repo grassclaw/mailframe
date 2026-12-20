@@ -4,13 +4,15 @@ Contrast is measured for every text colour on its own background, as seen with n
 vision and with protanopia, deuteranopia and tritanopia. The colour-blind views use the
 Machado, Oliveira and Fernandes (2009) matrices at full severity, applied in linear RGB.
 """
+import json
 import os
 import re
 
-from .render import PLACEHOLDER, pairs
+from .render import PLACEHOLDER, pairs, theme_of
 
 MIN_CONTRAST = 4.5
 HTML_LIMIT = 102 * 1024       # Gmail clips the HTML of a message past about 102 KB
+THEME_FILE = "theme.json"      # build writes the colours it drew with; check holds its own to them
 CVD = {
     "protanopia": ((0.152286, 1.052583, -0.204868), (0.114503, 0.786281, 0.099216), (-0.003882, -0.048116, 1.051998)),
     "deuteranopia": ((0.367322, 0.860646, -0.227968), (0.280085, 0.672501, 0.047413), (-0.011820, 0.042940, 0.968881)),
@@ -60,6 +62,25 @@ def check(spec, out_dir):
         return errors + ["no index.html in %s: run build first" % out_dir], warnings, rows
     with open(path, encoding="utf-8") as f:
         page = f.read()
+    built = os.path.join(out_dir, THEME_FILE)
+    if not os.path.isfile(built):
+        warnings.append("no %s in %s: the colours checked are the spec's, and were not compared with the build's" % (THEME_FILE, out_dir))
+    else:
+        drawn = {}
+        try:
+            with open(built, encoding="utf-8") as f:
+                drawn = json.load(f)
+        except (ValueError, OSError) as err:
+            errors.append("%s is not readable (%s): run build again" % (built, err))
+        else:
+            if not isinstance(drawn, dict):
+                drawn = {}
+                errors.append("%s is not a theme: run build again" % built)
+        mine = theme_of(spec)
+        changed = sorted(k for k in mine if drawn.get(k) != mine[k]) if drawn else []
+        if changed:
+            errors.append("the mail in %s was built with other colours (%s): check it with the spec and the brand it was built with"
+                          % (out_dir, ", ".join(changed[:4]) + (" ..." if len(changed) > 4 else "")))
     size = len(page.encode("utf-8"))
     if size > HTML_LIMIT:
         errors.append("html is %d bytes: past %d a client may clip the message" % (size, HTML_LIMIT))

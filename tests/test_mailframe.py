@@ -599,6 +599,37 @@ class Brand(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(main(["check", bare, "--out", tmp, "--brand", os.path.join(BRANDED, "brand.json")]), 0)
 
+    def test_check_refuses_a_mail_built_with_other_colours(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bare = os.path.join(tmp, "mail.json")
+            with open(bare, "w", encoding="utf-8") as f:
+                json.dump({k: v for k, v in spec().items() if k not in ("theme", "fonts")}, f)
+            with contextlib.redirect_stdout(io.StringIO()):
+                main(["build", bare, "--out", tmp, "--brand", os.path.join(BRANDED, "brand.json")])
+            errors, _, _ = check.check(load(bare), tmp)
+            self.assertTrue(any("built with other colours" in e for e in errors), errors)
+            errors, _, _ = check.check(load(bare, os.path.join(BRANDED, "brand.json")), tmp)
+            self.assertEqual(errors, [])
+
+    def test_a_failed_rebuild_leaves_no_theme_for_the_old_mail(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            build(spec(), tmp)
+            self.assertTrue(os.path.isfile(os.path.join(tmp, "theme.json")))
+            with self.assertRaises(OSError):
+                build(dict(spec(), fonts={"headline": os.path.join(tmp, "none.ttf")}), tmp)
+            self.assertFalse(os.path.exists(os.path.join(tmp, "theme.json")))
+            _, warnings, _ = check.check(spec(), tmp)
+            self.assertTrue(any("were not compared" in w for w in warnings), warnings)
+
+    def test_a_theme_file_that_is_not_one_fails_the_check_by_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            build(spec(), tmp)
+            for text in ("{", "[]", "null", '"x"'):
+                with open(os.path.join(tmp, "theme.json"), "w", encoding="utf-8") as f:
+                    f.write(text)
+                errors, _, _ = check.check(spec(), tmp)
+                self.assertTrue(any("theme.json" in e and "run build again" in e for e in errors), (text, errors))
+
     def test_load_reads_a_font_file_from_the_brands_folder(self):
         with tempfile.TemporaryDirectory() as tmp:
             os.mkdir(os.path.join(tmp, "kit"))
@@ -670,7 +701,7 @@ class Json(unittest.TestCase):
             status, built = self.run_main(["--json", "build", SPEC, "--out", out])
             self.assertEqual((status, built["ok"], built["command"], built["tool"]), (0, True, "build", "mailframe"))
             self.assertTrue(all(os.path.isfile(p) and os.path.isabs(p) for p in built["outputs"]))
-            self.assertEqual(len(built["outputs"]), 4)
+            self.assertEqual(len(built["outputs"]), 5)
             status, checked = self.run_main(["--json", "check", SPEC, "--out", out])
             self.assertEqual((status, checked["ok"], checked["errors"]), (0, True, []))
             self.assertTrue(checked["contrast"])

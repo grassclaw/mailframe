@@ -67,6 +67,8 @@ out/ ──► preview (headless Chrome or Chromium) ──► out/preview.png
   Fernandes (2009) matrices for protanopia, deuteranopia and tritanopia. It fails on contrast under
   4.5:1, HTML over 102 KB, a background image, a script or style block, a missing image, an image
   without `alt`, or a missing charset line. It warns on a missing preheader and unfilled placeholders.
+  `build` writes the colours it drew with to `theme.json`, last; `check` fails when the spec and brand it is given
+  would draw others, and warns when the folder has no `theme.json` to compare with. It never reads colours out of the HTML.
 - **brand.py** reads a brand file and lays the spec over it before anything else sees the spec. The theme is
   mixed from four colours: `ink` is the dark field, `paper` the light ground and the text on the field, `primary` the
   accent and the warn tone, `secondary` the second glow. Intermediate tones are fixed mixes of those, except that the
@@ -127,11 +129,11 @@ shows the built examples copied in by `make site`; `SKILL.md` is the agent skill
 - 2026-12-20: the brand file. `mailframe/brand.py` reads one description of a brand (`brand.schema.json`: name, four colours,
   mark, fonts, voice) and mixes the theme from the colours; the spec's own keys win. `--json` reports each
   command's result as one object, a failure included. A fourth example, `examples/branded`, sets no colour of its own.
-  An independent read before the push found that several
+  An independent read before the push found that `check` run without the brand passed a mail built with one, that several
   failures printed a traceback where `--json` promised an object, and that the reader let through brand files the schema
-  refuses. Every command fails through one path;
+  refuses. `build` now writes `theme.json` and `check` holds its own colours to it; every command fails through one path;
   the reader refuses what the schema refuses, held by a test over such files. A second read, of a sibling tool, found a spec could name any file as its brand:
-  the path is now relative, and the file a regular one of at most 1 MB. `make check`: 76 unit
+  the path is now relative, and the file a regular one of at most 1 MB. `make check`: 79 unit
   tests, four examples built and checked (seen passing, macOS, Python 3.11). The version moves to 0.3.0.
 - Not verified: any mail client other than the report in the README. The branded example has not been sent to one.
 

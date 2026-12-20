@@ -174,6 +174,10 @@ value it refused, so build only specs you trust to name the file. A brand's colo
 mail they produce, and a failing pair is fixed with a `theme` key in the spec. mailframe does not read `mark.svg` or `voice`;
 they are in the file for tools that do.
 
+`build` writes the colours it drew with to `theme.json` beside the mail, last, so a build that fails leaves none. `check`
+compares that file with the colours of the spec and brand it is given and fails when they differ. It does not read colours
+out of the mail itself: with no `theme.json` in the folder it warns that nothing was compared and judges the spec's colours.
+
 ### Results a program can read
 
 `--json`, given before the command, reports what happened as one JSON object: `tool`, `version`, `command`, `ok`, `outputs`

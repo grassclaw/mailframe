@@ -8,6 +8,7 @@ import sys
 import tempfile
 
 from . import __version__, art, brand, check as checks, eml, render
+from .check import THEME_FILE
 
 BROWSERS = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium",
             "google-chrome", "google-chrome-stable", "chromium", "chromium-browser"]
@@ -48,6 +49,9 @@ def build(spec, out_dir, data=None):
     theme, hero = render.theme_of(spec), spec.get("hero", {})
     merged = dict(spec.get("data", {}), **(data or {}))
     os.makedirs(os.path.join(out_dir, "images"), exist_ok=True)
+    drawn = os.path.join(out_dir, THEME_FILE)
+    if os.path.lexists(drawn):   # a build that fails must not leave a fresh theme beside an old mail
+        os.remove(drawn)
     stats = art.hero_gif(theme, render.fill(hero.get("eyebrow", ""), merged), render.fill(hero.get("headline", ""), merged).replace("'", "\u2019"),
                          hero.get("mark", "cube"), os.path.join(out_dir, "images", "hero.gif"), fonts=spec.get("fonts"),
                          scene=hero.get("scene", "tide"))
@@ -56,6 +60,9 @@ def build(spec, out_dir, data=None):
         f.write(render.build_html(spec, data))
     with open(os.path.join(out_dir, "mail.txt"), "w", encoding="utf-8") as f:
         f.write(render.build_text(spec, data))
+    with open(drawn, "w", encoding="utf-8") as f:
+        json.dump(theme, f, indent=2, sort_keys=True)
+        f.write("\n")
     return stats
 
 
@@ -135,7 +142,7 @@ def run(a):
     if a.cmd == "build":
         s = build(load(a.spec, a.brand), a.out, data_of(a.data))
         if a.json:
-            print(result("build", True, [os.path.join(a.out, n) for n in ("index.html", "mail.txt", "images/hero.gif", "images/mark.png")], hero=s))
+            print(result("build", True, [os.path.join(a.out, n) for n in ("index.html", "mail.txt", "images/hero.gif", "images/mark.png", THEME_FILE)], hero=s))
             return 0
         print("hero.gif  %d bytes, %d frames, %.1f s loop, %dx%d" % (s["bytes"], s["frames"], s["ms"] / 1000.0, s["width"], s["height"]))
         print("wrote     %s" % os.path.join(a.out, "index.html"))
